@@ -484,13 +484,14 @@
 
   /* ============================================================
      5. Linked Venn + two-way table
-     The Venn diagram is built once; hovering or clicking a region (or the matching table
-     cell) highlights the same students in both views, plus the row and column headings.
+     The Venn diagram is built once. Hovering or clicking a region, a table cell OR a table
+     total highlights the same students in both views, plus the row / column headings.
      ============================================================ */
   function initVenn() {
     if (!$('venn-svg')) return;
     var svg = $('venn-svg'), evSel = $('v-event'), out = $('v-readout'), link = $('v-link');
     var inp = { onlyA: $('vn-onlyA'), both: $('vn-both'), onlyB: $('vn-onlyB'), neither: $('vn-neither') };
+    var REGS = ['onlyA', 'both', 'onlyB', 'neither'];
     var EVS = {
       both: { label: 'likes both P and B', regs: ['both'] },
       or: { label: 'likes P or B (inclusive)', regs: ['onlyA', 'both', 'onlyB'] },
@@ -498,17 +499,27 @@
       pizza: { label: 'likes P', regs: ['onlyA', 'both'] },
       burger: { label: 'likes B', regs: ['onlyB', 'both'] },
       notP: { label: 'does not like P', regs: ['onlyB', 'neither'] },
-      neither: { label: 'likes neither', regs: ['neither'] }
+      notB: { label: 'does not like B', regs: ['onlyA', 'neither'] },
+      neither: { label: 'likes neither', regs: ['neither'] },
+      all: { label: 'a student in the survey', regs: REGS.slice() }
     };
     var RNAME = { onlyA: 'likes P only', both: 'likes both', onlyB: 'likes B only', neither: 'likes neither' };
+    // single regions: where they live in each view
     var WHERE = {
       both: { venn: 'the overlap of the two circles', row: 'vh-rP', col: 'vh-cB', cell: 'row "Likes P", column "Likes B"' },
       onlyA: { venn: 'inside P but outside B', row: 'vh-rP', col: 'vh-cN', cell: 'row "Likes P", column "No B"' },
       onlyB: { venn: 'inside B but outside P', row: 'vh-rN', col: 'vh-cB', cell: 'row "No P", column "Likes B"' },
       neither: { venn: 'outside both circles', row: 'vh-rN', col: 'vh-cN', cell: 'row "No P", column "No B"' }
     };
-    var REGS = ['onlyA', 'both', 'onlyB', 'neither'];
-    var sel = EVS.or.regs.slice(), clicked = null, peek = null;
+    // table totals: which regions add up to each one
+    var TOTALS = {
+      'vt-rP': { regs: ['onlyA', 'both'], label: 'likes P', heads: ['vh-rP'], venn: 'all of circle P (P only plus the overlap)', cell: 'the "Likes P" row total' },
+      'vt-rN': { regs: ['onlyB', 'neither'], label: 'does not like P', heads: ['vh-rN'], venn: 'everything outside circle P', cell: 'the "No P" row total' },
+      'vt-cB': { regs: ['both', 'onlyB'], label: 'likes B', heads: ['vh-cB'], venn: 'all of circle B (B only plus the overlap)', cell: 'the "Likes B" column total' },
+      'vt-cN': { regs: ['onlyA', 'neither'], label: 'does not like B', heads: ['vh-cN'], venn: 'everything outside circle B', cell: 'the "No B" column total' },
+      'vt-all': { regs: REGS.slice(), label: 'a student in the survey', heads: [], venn: 'the whole rectangle (every student surveyed)', cell: 'the grand total' }
+    };
+    var sel = EVS.or.regs.slice(), customLabel = null, peek = null;   // peek = array of regions or null
     var HL = '#ffd54a', PEEK = '#fff0a0';
     var BASE = { neither: '#ffffff', onlyA: '#dbe6ff', onlyB: '#ffe5d3', both: '#e6d9f2' };
 
@@ -530,57 +541,81 @@
 
     function vals() { var o = {}; Object.keys(inp).forEach(function (k) { o[k] = clampInt(inp[k], 0, 30, 0); }); return o; }
     function has(r) { return sel.indexOf(r) >= 0; }
-    function sameSet(a) { return a.length === sel.length && a.every(function (r) { return has(r); }); }
-    function mark(id, on, cls) { var n = $(id); if (n) n.classList.toggle(cls, on); }
+    function peeks(r) { return !!peek && peek.indexOf(r) >= 0; }
+    function sameAs(a, b) { return !!a && !!b && a.length === b.length && a.every(function (r) { return b.indexOf(r) >= 0; }); }
+    function mark(id, on, cls) { var n = $(id); if (n) n.classList.toggle(cls, !!on); }
+    function sum(v, regs) { return regs.reduce(function (a, r) { return a + v[r]; }, 0); }
 
     function paint() {
-      var v = vals(), T = v.onlyA + v.both + v.onlyB + v.neither;
+      var v = vals(), T = sum(v, REGS);
       REGS.forEach(function (r) {
-        $('vr-' + r).setAttribute('fill', has(r) ? HL : (peek === r ? PEEK : BASE[r]));
+        $('vr-' + r).setAttribute('fill', has(r) ? HL : (peeks(r) ? PEEK : BASE[r]));
         $('vv-' + r).textContent = v[r];
         $('vt-' + r).textContent = v[r];
-        mark('vt-' + r, has(r), 'hl'); mark('vt-' + r, peek === r && !has(r), 'peek');
+        mark('vt-' + r, has(r), 'hl'); mark('vt-' + r, peeks(r) && !has(r), 'peek');
       });
-      var rP = v.onlyA + v.both, rN = v.onlyB + v.neither, cB = v.both + v.onlyB, cN = v.onlyA + v.neither;
-      $('vt-rP').textContent = rP; $('vt-rN').textContent = rN; $('vt-cB').textContent = cB; $('vt-cN').textContent = cN;
+      $('vt-rP').textContent = sum(v, TOTALS['vt-rP'].regs); $('vt-rN').textContent = sum(v, TOTALS['vt-rN'].regs);
+      $('vt-cB').textContent = sum(v, TOTALS['vt-cB'].regs); $('vt-cN').textContent = sum(v, TOTALS['vt-cN'].regs);
       $('vt-all').firstChild.textContent = T;
-      // totals light up when the event is a whole row or column
-      mark('vt-rP', sameSet(['onlyA', 'both']), 'hl'); mark('vt-rN', sameSet(['onlyB', 'neither']), 'hl');
-      mark('vt-cB', sameSet(['onlyB', 'both']), 'hl'); mark('vt-cN', sameSet(['onlyA', 'neither']), 'hl');
-      // row / column headings light up for the single region being hovered or clicked
-      var focus = peek || (sel.length === 1 ? sel[0] : null);
-      ['vh-rP', 'vh-rN', 'vh-cB', 'vh-cN'].forEach(function (id) { mark(id, !!focus && (WHERE[focus].row === id || WHERE[focus].col === id), 'hl'); });
-      link.innerHTML = focus
-        ? '<b>Same students, two views:</b> in the Venn diagram they are <em>' + WHERE[focus].venn + '</em>; in the table they are in <em>' + WHERE[focus].cell + '</em>: <b>' + v[focus] + '</b> student' + (v[focus] === 1 ? '' : 's') + '.'
-        : 'Hover over or click a region or table cell to see where the same students appear in the other view.';
+      // a total lights up when the selection (or the preview) is exactly the regions that add up to it
+      Object.keys(TOTALS).forEach(function (id) {
+        mark(id, sameAs(sel, TOTALS[id].regs), 'hl');
+        mark(id, sameAs(peek, TOTALS[id].regs) && !sameAs(sel, TOTALS[id].regs), 'peek');
+      });
+      // row / column headings: for a single region, its row and column; for a total, its own heading
+      var focus = peek || sel, heads = [];
+      if (focus.length === 1) heads = [WHERE[focus[0]].row, WHERE[focus[0]].col];
+      else Object.keys(TOTALS).forEach(function (id) { if (sameAs(focus, TOTALS[id].regs)) heads = TOTALS[id].heads; });
+      ['vh-rP', 'vh-rN', 'vh-cB', 'vh-cN'].forEach(function (id) { mark(id, heads.indexOf(id) >= 0, 'hl'); });
+      // the sentence that explains the relationship
+      var msg = 'Hover over or click a region, a table cell or a table total to see where the same students appear in the other view.';
+      var tot = null; Object.keys(TOTALS).forEach(function (id) { if (sameAs(focus, TOTALS[id].regs)) tot = TOTALS[id]; });
+      if (focus.length === 1) {
+        var w = WHERE[focus[0]];
+        msg = '<b>Same students, two views:</b> in the Venn diagram they are <em>' + w.venn + '</em>; in the table they are in <em>' + w.cell + '</em>: <b>' + v[focus[0]] + '</b> student' + (v[focus[0]] === 1 ? '' : 's') + '.';
+      } else if (tot) {
+        msg = '<b>Same students, two views:</b> in the Venn diagram they are <em>' + tot.venn + '</em>; in the table they are <em>' + tot.cell + '</em>: <b>' + sum(v, tot.regs) + '</b> student' + (sum(v, tot.regs) === 1 ? '' : 's') + '. A total adds up the regions that make it.';
+      }
+      link.innerHTML = msg;
 
       if (!T) { out.innerHTML = '<p>Enter at least one student.</p>'; return; }
-      var count = sel.reduce(function (a, r) { return a + v[r]; }, 0);
-      var label = evSel.value === 'custom' ? (clicked ? RNAME[clicked] : 'your region') : EVS[evSel.value].label;
+      var count = sum(v, sel);
+      var label = evSel.value === 'custom' ? (customLabel || 'your selection') : EVS[evSel.value].label;
       var html = '<p class="big">P(' + label + ') = ' + chain(count, T) + '</p>' +
         '<p>' + count + ' of the ' + T + ' students surveyed. (These are <b>relative frequencies</b>, so they estimate the probability for the wider group.)</p>';
-      if (evSel.value === 'or') html += '<p>Formula check: P(P or B) = P(P) + P(B) − P(P and B) = ' + rP + '/' + T + ' + ' + cB + '/' + T + ' − ' + v.both + '/' + T + ' = ' + (rP + cB - v.both) + '/' + T + '</p>';
-      if (evSel.value === 'xor') html += '<p>Formula check: P(P) + P(B) − 2 × P(P and B) = ' + rP + '/' + T + ' + ' + cB + '/' + T + ' − 2 × ' + v.both + '/' + T + ' = ' + (rP + cB - 2 * v.both) + '/' + T + '</p>';
+      if (evSel.value === 'or') html += '<p>Formula check: P(P or B) = P(P) + P(B) − P(P and B) = ' + sum(v, TOTALS['vt-rP'].regs) + '/' + T + ' + ' + sum(v, TOTALS['vt-cB'].regs) + '/' + T + ' − ' + v.both + '/' + T + ' = ' + (sum(v, TOTALS['vt-rP'].regs) + sum(v, TOTALS['vt-cB'].regs) - v.both) + '/' + T + '</p>';
+      if (evSel.value === 'xor') html += '<p>Formula check: P(P) + P(B) − 2 × P(P and B) = ' + sum(v, TOTALS['vt-rP'].regs) + '/' + T + ' + ' + sum(v, TOTALS['vt-cB'].regs) + '/' + T + ' − 2 × ' + v.both + '/' + T + ' = ' + (sum(v, TOTALS['vt-rP'].regs) + sum(v, TOTALS['vt-cB'].regs) - 2 * v.both) + '/' + T + '</p>';
+      if (sameAs(sel, REGS)) html += '<p>Every student is in the survey, so this event is <b>certain</b>: P = 1.</p>';
       html += v.both === 0
         ? '<p>Nobody is in both, so P and B are <b>mutually exclusive</b>: P(P and B) = 0.</p>'
         : '<p class="small muted">' + v.both + ' student(s) like both, so P and B overlap. They are not mutually exclusive.</p>';
       out.innerHTML = html;
     }
-    function pick(region) { clicked = region; sel = [region]; evSel.value = 'custom'; paint(); }
-    function regionOf(e) { var t = e.target && e.target.closest ? e.target.closest('[data-region]') : null; return t ? t.getAttribute('data-region') : null; }
-    function setPeek(r) { if (peek !== r) { peek = r; paint(); } }
 
-    svg.addEventListener('click', function (e) { var r = regionOf(e); if (r) pick(r); });
-    svg.addEventListener('mouseover', function (e) { setPeek(regionOf(e)); });
+    function pickRegions(regs, label) { sel = regs.slice(); customLabel = label; evSel.value = 'custom'; paint(); }
+    function setPeek(regs) { if ((peek || []).join() !== (regs || []).join()) { peek = regs && regs.length ? regs : null; paint(); } }
+    function regionOf(e) { var t = e.target && e.target.closest ? e.target.closest('[data-region]') : null; return t ? t.getAttribute('data-region') : null; }
+    function activate(node, regsFn, labelFn) {
+      node.addEventListener('click', function () { pickRegions(regsFn(), labelFn()); });
+      node.addEventListener('mouseover', function () { setPeek(regsFn()); });
+      node.addEventListener('mouseleave', function () { setPeek(null); });
+      node.addEventListener('focus', function () { setPeek(regsFn()); });
+      node.addEventListener('blur', function () { setPeek(null); });
+      node.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pickRegions(regsFn(), labelFn()); } });
+    }
+
+    // the diagram itself
+    svg.addEventListener('click', function (e) { var r = regionOf(e); if (r) pickRegions([r], RNAME[r]); });
+    svg.addEventListener('mouseover', function (e) { var r = regionOf(e); setPeek(r ? [r] : null); });
     svg.addEventListener('mouseleave', function () { setPeek(null); });
-    REGS.forEach(function (r) {
-      var cell = $('vt-' + r);
-      cell.addEventListener('click', function () { pick(r); });
-      cell.addEventListener('mouseover', function () { setPeek(r); });
-      cell.addEventListener('mouseleave', function () { setPeek(null); });
-      cell.addEventListener('focus', function () { setPeek(r); });
-      cell.addEventListener('blur', function () { setPeek(null); });
-      cell.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(r); } });
+    // table body cells
+    REGS.forEach(function (r) { activate($('vt-' + r), function () { return [r]; }, function () { return RNAME[r]; }); });
+    // table totals (new): select every region that adds up to the total
+    Object.keys(TOTALS).forEach(function (id) {
+      var node = $(id), t = TOTALS[id];
+      node.setAttribute('data-total', ''); node.setAttribute('tabindex', '0'); node.setAttribute('role', 'button');
+      node.setAttribute('title', 'Click to select: ' + t.label);
+      activate(node, function () { return t.regs; }, function () { return t.label; });
     });
     evSel.addEventListener('change', function () { if (EVS[evSel.value]) { sel = EVS[evSel.value].regs.slice(); paint(); } });
     Object.keys(inp).forEach(function (k) { inp[k].addEventListener('input', paint); });

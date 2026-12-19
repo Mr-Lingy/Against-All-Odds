@@ -353,3 +353,7 @@ table.grid-table th.peek { background: #fff0a0; }
 #v-link { min-height: 1.4rem; margin: .4rem 0 0; }
 
 .ptree .pt-lbl.has-input { background: none; border: 0; padding: 0; }
+
+table.grid-table td[data-total] { cursor: pointer; }
+table.grid-table td[data-total]:hover { background: #fff0a0; }
+table.grid-table td.peek, table.grid-table td.hl { transition: background .1s; }

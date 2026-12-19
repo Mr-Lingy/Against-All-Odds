@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>The basics · Against All Odds</title>
-  <link rel="stylesheet" href="../assets/css/style.css?v=20261219b">
-  <script defer src="../assets/js/core.js?v=20261219b"></script>
-  <script defer src="../assets/js/engine.js?v=20261219b"></script>
-  <script defer src="../data/questions.js?v=20261219b"></script>
-  <script defer src="../assets/js/learn.js?v=20261219b"></script>
+  <link rel="stylesheet" href="../assets/css/style.css?v=20261219d">
+  <script defer src="../assets/js/core.js?v=20261219d"></script>
+  <script defer src="../assets/js/engine.js?v=20261219d"></script>
+  <script defer src="../data/questions.js?v=20261219d"></script>
+  <script defer src="../assets/js/learn.js?v=20261219d"></script>
 </head>
 <body data-root="../" data-nav="basics">
 <main>
@@ -290,7 +290,7 @@
 
     <div class="lab" aria-labelledby="lab5">
       <h3 id="lab5">🍕 Try it: linked Venn diagram and two-way table</h3>
-      <p class="small muted">A survey asked students if they like Pizza (P) and Burgers (B). Change the four numbers, then pick an event. <b>Hover or click</b> any region of the diagram or any cell of the table: both views light up the same students.</p>
+      <p class="small muted">A survey asked students if they like Pizza (P) and Burgers (B). Change the four numbers, then pick an event. <b>Hover or click</b> any region of the diagram, any cell of the table, or any <b>total</b> in the table: both views light up the same students.</p>
       <div class="stepper-row">
         <label for="vn-onlyA">P only<input type="number" id="vn-onlyA" min="0" max="30" value="12"></label>
         <label for="vn-both">Both<input type="number" id="vn-both" min="0" max="30" value="8"></label>
@@ -304,8 +304,10 @@
             <option value="pizza">likes P</option>
             <option value="burger">likes B</option>
             <option value="notP">does not like P</option>
+            <option value="notB">does not like B</option>
             <option value="neither">likes neither</option>
-            <option value="custom">the region I clicked</option>
+            <option value="all">any student in the survey</option>
+            <option value="custom">what I clicked</option>
           </select>
         </label>
       </div>
