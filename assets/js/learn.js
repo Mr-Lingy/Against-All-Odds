@@ -41,13 +41,16 @@
   var COL = { red: '#d62839', blue: '#2f6fcf', green: '#1b9a5f' };
 
   /* ============================================================
-     1. Prize-ball machine
+     1. Prize-ball machine (animated)
+     Balls tumble in a globe. "Release one ball" drops a random ball down the chute;
+     the result is recorded when it lands. Without canvas support, or if the user prefers
+     reduced motion, it draws a still picture and records the result immediately.
      ============================================================ */
   function initBag() {
     if (!$('bag-red')) return;
     var inputs = { red: $('bag-red'), blue: $('bag-blue'), green: $('bag-green') };
-    var evSel = $('bag-event'), balls = $('bag-balls'), out = $('bag-readout'), mk = $('bag-marker');
-    var drawBtn = $('bag-draw'), drawOut = $('bag-draws');
+    var evSel = $('bag-event'), out = $('bag-readout'), mk = $('bag-marker');
+    var drawBtn = $('bag-draw'), drawOut = $('bag-draws'), canvas = $('bag-canvas');
     var EV = {
       red: { label: 'red', has: function (c) { return c === 'red'; } },
       blue: { label: 'blue', has: function (c) { return c === 'blue'; } },
@@ -57,30 +60,154 @@
     };
     var draws = { n: 0, hit: 0, last: [] };
 
+    /* --- machine geometry --- */
+    var W = 340, H = 400, CX = 170, CY = 150, R = 135, BR = 13, TRAY_Y = 356;
+    var reduce = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    var ctx = null;
+    try { ctx = canvas && canvas.getContext ? canvas.getContext('2d') : null; } catch (e) { ctx = null; }
+    if (ctx) {
+      var dpr = Math.min(2, window.devicePixelRatio || 1);
+      canvas.width = W * dpr; canvas.height = H * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    var balls = [], rel = null, tray = null, rafId = 0, last = 0, visible = true;
+
     function state() {
       return { red: clampInt(inputs.red, 0, 12, 5), blue: clampInt(inputs.blue, 0, 12, 3), green: clampInt(inputs.green, 0, 12, 2) };
     }
+    function has(c) { return EV[evSel.value].has(c); }
+
+    /* --- physics --- */
+    function step(k) {
+      var i, j, a, c, dx, dy, d, d2, nx, ny, ov, va, vc, dv, sp;
+      for (i = 0; i < balls.length; i++) {
+        a = balls[i]; if (a.st !== 'in') continue;
+        a.vy += 0.22 * k;
+        if (a.y > CY + R * 0.25) { a.vy -= 0.5 * k * Math.random(); a.vx += (Math.random() - 0.5) * 0.5 * k; }   // air jets keep them tumbling
+        sp = Math.sqrt(a.vx * a.vx + a.vy * a.vy);
+        if (sp > 7) { a.vx *= 7 / sp; a.vy *= 7 / sp; }
+        a.x += a.vx * k; a.y += a.vy * k;
+        dx = a.x - CX; dy = a.y - CY; d = Math.sqrt(dx * dx + dy * dy);
+        if (d > R - BR) {
+          nx = dx / d; ny = dy / d;
+          a.x = CX + nx * (R - BR); a.y = CY + ny * (R - BR);
+          va = a.vx * nx + a.vy * ny;
+          if (va > 0) { a.vx -= 1.9 * va * nx; a.vy -= 1.9 * va * ny; }
+        }
+      }
+      for (i = 0; i < balls.length; i++) {
+        for (j = i + 1; j < balls.length; j++) {
+          a = balls[i]; c = balls[j];
+          if (a.st !== 'in' || c.st !== 'in') continue;
+          dx = c.x - a.x; dy = c.y - a.y; d2 = dx * dx + dy * dy;
+          if (d2 < 4 * BR * BR && d2 > 0.0001) {
+            d = Math.sqrt(d2); nx = dx / d; ny = dy / d; ov = (2 * BR - d) / 2;
+            a.x -= nx * ov; a.y -= ny * ov; c.x += nx * ov; c.y += ny * ov;
+            va = a.vx * nx + a.vy * ny; vc = c.vx * nx + c.vy * ny;
+            if (va - vc > 0) { dv = va - vc; a.vx -= dv * nx; a.vy -= dv * ny; c.vx += dv * nx; c.vy += dv * ny; }
+          }
+        }
+      }
+    }
+    function rebuild() {
+      var s = state(); balls = []; rel = null; tray = null;
+      drawBtn.disabled = false;
+      ['red', 'blue', 'green'].forEach(function (c) {
+        for (var i = 0; i < s[c]; i++) {
+          var ang = Math.random() * Math.PI * 2, r = Math.random() * (R - BR * 2.5);
+          balls.push({ c: c, x: CX + Math.cos(ang) * r, y: CY + Math.sin(ang) * r, vx: (Math.random() - 0.5) * 4, vy: (Math.random() - 0.5) * 4, st: 'in' });
+        }
+      });
+      for (var k = 0; k < 40; k++) step(1);     // let overlaps settle
+    }
+
+    /* --- release animation --- */
+    function ease(t) { return t < 0.5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; }
+    function recordDraw(c) {
+      draws.n++; if (has(c)) draws.hit++;
+      draws.last.unshift(c); draws.last = draws.last.slice(0, 12);
+      renderDraws();
+    }
+    function advance(ms) {
+      if (!rel) return;
+      rel.t += ms;
+      var t = rel.t, b = rel.b, u, bottom = CY + R - BR;
+      if (t < 450) { u = ease(t / 450); b.x = rel.x0 + (CX - rel.x0) * u; b.y = rel.y0 + (bottom - rel.y0) * u; }
+      else if (t < 900) { u = (t - 450) / 450; u = u * u; b.x = CX; b.y = bottom + (TRAY_Y - bottom) * u; }
+      else {
+        b.x = CX; b.y = TRAY_Y;
+        if (!rel.logged) { rel.logged = true; recordDraw(b.c); }
+        if (t >= 2100) {         // ball goes back in the machine
+          b.st = 'in'; b.x = CX; b.y = CY - R + BR + 4; b.vx = (Math.random() - 0.5) * 2; b.vy = 1;
+          rel = null; drawBtn.disabled = false;
+        }
+      }
+    }
+
+    /* --- drawing --- */
+    var COLHI = { red: '#ff6b78', blue: '#6aa2ff', green: '#4fd49a' };
+    function drawBall(b) {
+      var on = has(b.c);
+      ctx.globalAlpha = on ? 1 : 0.35;
+      ctx.beginPath(); ctx.arc(b.x, b.y, BR, 0, Math.PI * 2); ctx.fillStyle = COL[b.c]; ctx.fill();
+      ctx.beginPath(); ctx.arc(b.x - 4, b.y - 4, 4.5, 0, Math.PI * 2); ctx.fillStyle = COLHI[b.c]; ctx.fill();
+      ctx.globalAlpha = 1;
+      if (on) { ctx.beginPath(); ctx.arc(b.x, b.y, BR + 2, 0, Math.PI * 2); ctx.strokeStyle = '#f5b700'; ctx.lineWidth = 3; ctx.stroke(); }
+    }
+    function draw() {
+      if (!ctx) return;
+      ctx.clearRect(0, 0, W, H);
+      // chute and tray
+      ctx.fillStyle = '#cfd8ee'; ctx.strokeStyle = '#0f1b3d'; ctx.lineWidth = 3;
+      ctx.fillRect(CX - 19, CY + R - 3, 38, TRAY_Y - (CY + R) + 1); ctx.strokeRect(CX - 19, CY + R - 3, 38, TRAY_Y - (CY + R) + 1);
+      ctx.fillStyle = '#0f1b3d'; ctx.fillRect(CX - 62, TRAY_Y + BR + 2, 124, 14);
+      // globe
+      ctx.beginPath(); ctx.arc(CX, CY, R, 0, Math.PI * 2);
+      ctx.fillStyle = 'rgba(210, 225, 255, 0.5)'; ctx.fill();
+      ctx.lineWidth = 5; ctx.strokeStyle = '#0f1b3d'; ctx.stroke();
+      ctx.beginPath(); ctx.arc(CX - 40, CY - 55, 60, Math.PI * 1.1, Math.PI * 1.45); ctx.lineWidth = 6; ctx.strokeStyle = 'rgba(255,255,255,.55)'; ctx.stroke();
+      // balls (the releasing ball last, so it is on top)
+      balls.forEach(function (b) { if (b.st === 'in') drawBall(b); });
+      balls.forEach(function (b) { if (b.st !== 'in') drawBall(b); });
+      if (tray && !rel) drawBall({ c: tray.c, x: CX, y: TRAY_Y });
+      if (!balls.length) { ctx.fillStyle = '#566078'; ctx.font = '14px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('Add some balls!', CX, CY + 5); }
+    }
+    function loop(ts) {
+      rafId = 0;
+      if (!ctx || reduce || !visible || document.hidden) return;
+      var ms = Math.min(40, ts - (last || ts)); last = ts;
+      step(ms / 16.67); advance(ms); draw();
+      rafId = requestAnimationFrame(loop);
+    }
+    function start() { if (!rafId && ctx && !reduce) { last = 0; rafId = requestAnimationFrame(loop); } }
+    if (window.IntersectionObserver && canvas) {
+      new IntersectionObserver(function (es) { visible = es[0].isIntersecting; if (visible) start(); }).observe(canvas);
+    }
+    document.addEventListener('visibilitychange', start);
+
+    /* --- readouts --- */
     function renderDraws() {
       drawOut.innerHTML = '';
       if (!draws.n) { drawOut.textContent = ''; return; }
       draws.last.forEach(function (c) { drawOut.appendChild(el('span', { class: 'mb sm', style: 'background:' + COL[c] })); });
       var s = state(), total = s.red + s.blue + s.green, e = EV[evSel.value], fav = 0;
       ['red', 'blue', 'green'].forEach(function (c) { if (e.has(c)) fav += s[c]; });
-      drawOut.appendChild(document.createTextNode(' Released ' + draws.n + ': "' + e.label + '" happened ' + draws.hit + ' time(s) (' + pct(draws.hit / draws.n) + '). Theory: ' + pct(fav / total) + '.'));
+      drawOut.appendChild(el('br'));
+      drawOut.appendChild(document.createTextNode('Released ' + draws.n + ': "' + e.label + '" happened ' + draws.hit + ' time(s) (' + pct(draws.hit / draws.n) + '). Theory: ' + pct(fav / total) + '.'));
     }
-    function render(resetDraws) {
-      if (resetDraws) { draws = { n: 0, hit: 0, last: [] }; }
+    function render(rebuildBalls, resetDraws) {
+      if (resetDraws) draws = { n: 0, hit: 0, last: [] };
       var s = state(), total = s.red + s.blue + s.green, e = EV[evSel.value];
-      balls.innerHTML = '';
-      ['red', 'blue', 'green'].forEach(function (c) {
-        for (var i = 0; i < s[c]; i++) balls.appendChild(el('span', { class: 'mb ' + (e.has(c) ? 'fav' : 'dim'), style: 'background:' + COL[c], 'aria-hidden': 'true' }));
-      });
+      if (rebuildBalls) rebuild();
+      canvas.setAttribute('aria-label', 'Animated ball machine holding ' + s.red + ' red, ' + s.blue + ' blue and ' + s.green + ' green balls. Balls that match "' + e.label + '" have a gold ring.');
       if (!total) {
         out.innerHTML = '<p>Put at least one ball in the machine.</p>';
         mk.style.visibility = 'hidden';
-        renderDraws();
+        drawBtn.disabled = true;
+        renderDraws(); draw();
         return;
       }
+      if (!rel) drawBtn.disabled = false;
       mk.style.visibility = 'visible';
       var fav = 0;
       ['red', 'blue', 'green'].forEach(function (c) { if (e.has(c)) fav += s[c]; });
@@ -92,20 +219,24 @@
       }
       out.innerHTML = html;
       mk.style.left = (p * 100) + '%';
-      renderDraws();
+      renderDraws(); draw();
     }
+
     drawBtn.addEventListener('click', function () {
-      var s = state(), pool = [];
-      ['red', 'blue', 'green'].forEach(function (c) { for (var i = 0; i < s[c]; i++) pool.push(c); });
-      if (!pool.length) return;
-      var c = pool[Math.floor(Math.random() * pool.length)];
-      draws.n++; if (EV[evSel.value].has(c)) draws.hit++;
-      draws.last.unshift(c); draws.last = draws.last.slice(0, 12);
-      renderDraws();
+      var pool = balls.filter(function (b) { return b.st === 'in'; });
+      if (!pool.length || rel) return;
+      if (!ctx || reduce) {                         // no animation: record straight away and show the ball in the tray
+        var c = pool[Math.floor(Math.random() * pool.length)].c;
+        tray = { c: c }; recordDraw(c); draw(); return;
+      }
+      var b = pool[Math.floor(Math.random() * pool.length)];
+      b.st = 'out'; rel = { b: b, t: 0, x0: b.x, y0: b.y, logged: false };
+      drawBtn.disabled = true;
     });
-    ['red', 'blue', 'green'].forEach(function (c) { inputs[c].addEventListener('input', function () { render(true); }); });
-    evSel.addEventListener('change', function () { render(true); });
-    render(true);
+    ['red', 'blue', 'green'].forEach(function (c) { inputs[c].addEventListener('input', function () { render(true, true); }); });
+    evSel.addEventListener('change', function () { render(false, true); });
+    render(true, true);
+    start();
   }
 
   /* ============================================================
@@ -282,49 +413,54 @@
   function initTree() {
     if (!$('tr-rows')) return;
     var rIn = $('tr-red'), bIn = $('tr-blue'), repSel = $('tr-rep'), evSel = $('tr-event');
-    var rowsEl = $('tr-rows'), out = $('tr-readout'), bag = $('tr-bag'), note = $('tr-note');
+    var host = $('tr-rows'), out = $('tr-readout'), bag = $('tr-bag'), note = $('tr-note');
     var EVENTS = {
       same: { label: 'both the same colour', keys: ['RR', 'BB'] },
       diff: { label: 'two different colours', keys: ['RB', 'BR'] },
       tworeds: { label: 'two reds', keys: ['RR'] },
       oneRed: { label: 'at least one red', keys: ['RR', 'RB', 'BR'] }
     };
-    var custom = null;   // key of clicked path
+    var custom = null;   // key of the clicked path
 
     function build() {
       var r = clampInt(rIn, 1, 8, 3), b = clampInt(bIn, 1, 8, 2), T = r + b, replace = repSel.value === 'with';
       var rows = [], D = replace ? T : T - 1;
       [['Red', r, 'R'], ['Blue', b, 'B']].forEach(function (f, i) {
         var rr = r - (replace || i !== 0 ? 0 : 1), bb = b - (replace || i !== 1 ? 0 : 1);
-        [['Red', rr, 'R'], ['Blue', bb, 'B']].forEach(function (s, j) {
-          rows.push({ key: f[2] + s[2], a: f[0], b: s[0], n1: f[1], d1: T, n2: s[1], d2: D, first: j === 0, ca: f[2] === 'R' ? 'red' : 'blue', cb: s[2] === 'R' ? 'red' : 'blue' });
+        [['Red', rr, 'R'], ['Blue', bb, 'B']].forEach(function (s2, j) {
+          rows.push({ key: f[2] + s2[2], i: i, j: j, a: f[0], b: s2[0], n1: f[1], d1: T, n2: s2[1], d2: D });
         });
       });
       return { rows: rows, T: T, D: D, r: r, b: b, replace: replace };
     }
     function render() {
       var m = build(), rows = m.rows;
-      // bag
       bag.innerHTML = '';
       for (var i = 0; i < m.r; i++) bag.appendChild(el('span', { class: 'mb', style: 'background:' + COL.red, 'aria-hidden': 'true' }));
       for (i = 0; i < m.b; i++) bag.appendChild(el('span', { class: 'mb', style: 'background:' + COL.blue, 'aria-hidden': 'true' }));
 
       var selKeys = evSel.value === 'custom' ? (custom ? [custom] : []) : EVENTS[evSel.value].keys;
-      rowsEl.innerHTML = '';
-      rowsEl.appendChild(el('div', { class: 'trow head' }, [el('span', { text: '1st pick' }), el('span', { text: '2nd pick' }), el('span', { text: 'Path probability' })]));
-      rows.forEach(function (rw) {
-        var num = rw.n1 * rw.n2, den = rw.d1 * rw.d2;
-        var cls = 'trow' + (selKeys.indexOf(rw.key) >= 0 ? ' hl' : '') + (rw.n2 === 0 ? ' zero' : '');
-        var c1 = rw.first ? '<span class="br">' + rw.n1 + '/' + rw.d1 + '</span><span class="nd ' + rw.ca + '">' + rw.a + '</span>' : '';
-        var c2 = '<span class="br">' + rw.n2 + '/' + rw.d2 + '</span><span class="nd ' + rw.cb + '">' + rw.b + '</span>';
-        var c3 = rw.n1 + '/' + rw.d1 + ' × ' + rw.n2 + '/' + rw.d2 + ' = ' + num + '/' + den + (num && simp(num, den)[1] !== den ? ' = ' + ftxt(num, den) : '');
-        var btn = el('button', { type: 'button', class: cls, 'aria-pressed': selKeys.indexOf(rw.key) >= 0 ? 'true' : 'false', 'aria-label': rw.a + ' then ' + rw.b + ': ' + c3 });
-        btn.innerHTML = '<span>' + c1 + '</span><span>' + c2 + '</span><span>' + c3 + '</span>';
-        btn.addEventListener('click', function () { custom = rw.key; evSel.value = 'custom'; render(); });
-        rowsEl.appendChild(btn);
+      function row(i, j) { return rows[i * 2 + j]; }
+      var tree = Y9.tree({
+        label: 'Tree diagram for two picks from the bag',
+        leafH: 84, minW: 640,
+        stage1: [{ label: 'Red', cls: 'red' }, { label: 'Blue', cls: 'blue' }],
+        stage2: [[{ label: 'Red', cls: 'red' }, { label: 'Blue', cls: 'blue' }], [{ label: 'Red', cls: 'red' }, { label: 'Blue', cls: 'blue' }]],
+        b1: function (i) { var rw = row(i, 0); return frac(rw.n1, rw.d1, true); },
+        b2: function (i, j) { var rw = row(i, j); return frac(rw.n2, rw.d2, true); },
+        out: function (i, j) {
+          var rw = row(i, j), num = rw.n1 * rw.n2, den = rw.d1 * rw.d2;
+          var h = '<b>P(' + rw.a + ', ' + rw.b + ')</b><br>' + frac(rw.n1, rw.d1, true) + ' × ' + frac(rw.n2, rw.d2, true) + ' = ' + frac(num, den, true);
+          if (num && simp(num, den)[1] !== den) h += ' = ' + frac(num, den);
+          return h;
+        },
+        zero: function (i, j) { return row(i, j).n2 === 0; },
+        onPath: function (i, j) { custom = row(i, j).key; evSel.value = 'custom'; render(); }
       });
+      host.innerHTML = '';
+      host.appendChild(tree.el);
+      tree.hl(rows.filter(function (rw) { return selKeys.indexOf(rw.key) >= 0; }).map(function (rw) { return rw.i + '-' + rw.j; }));
 
-      // readout
       var total = m.T * m.D, html = '';
       var all = rows.reduce(function (a, rw) { return a + rw.n1 * rw.n2; }, 0);
       if (selKeys.length) {
@@ -348,53 +484,75 @@
 
   /* ============================================================
      5. Linked Venn + two-way table
+     The Venn diagram is built once; hovering or clicking a region (or the matching table
+     cell) highlights the same students in both views, plus the row and column headings.
      ============================================================ */
   function initVenn() {
     if (!$('venn-svg')) return;
-    var svg = $('venn-svg'), evSel = $('v-event'), out = $('v-readout');
+    var svg = $('venn-svg'), evSel = $('v-event'), out = $('v-readout'), link = $('v-link');
     var inp = { onlyA: $('vn-onlyA'), both: $('vn-both'), onlyB: $('vn-onlyB'), neither: $('vn-neither') };
     var EVS = {
       both: { label: 'likes both P and B', regs: ['both'] },
       or: { label: 'likes P or B (inclusive)', regs: ['onlyA', 'both', 'onlyB'] },
-      xor: { label: 'likes P or B but not both', regs: ['onlyA', 'onlyB'] },
+      xor: { label: 'likes P or B but not both (exclusive)', regs: ['onlyA', 'onlyB'] },
       pizza: { label: 'likes P', regs: ['onlyA', 'both'] },
+      burger: { label: 'likes B', regs: ['onlyB', 'both'] },
       notP: { label: 'does not like P', regs: ['onlyB', 'neither'] },
       neither: { label: 'likes neither', regs: ['neither'] }
     };
     var RNAME = { onlyA: 'likes P only', both: 'likes both', onlyB: 'likes B only', neither: 'likes neither' };
-    var sel = EVS.or.regs.slice(), clicked = null;
-    var HL = '#ffd54a';
+    var WHERE = {
+      both: { venn: 'the overlap of the two circles', row: 'vh-rP', col: 'vh-cB', cell: 'row "Likes P", column "Likes B"' },
+      onlyA: { venn: 'inside P but outside B', row: 'vh-rP', col: 'vh-cN', cell: 'row "Likes P", column "No B"' },
+      onlyB: { venn: 'inside B but outside P', row: 'vh-rN', col: 'vh-cB', cell: 'row "No P", column "Likes B"' },
+      neither: { venn: 'outside both circles', row: 'vh-rN', col: 'vh-cN', cell: 'row "No P", column "No B"' }
+    };
+    var REGS = ['onlyA', 'both', 'onlyB', 'neither'];
+    var sel = EVS.or.regs.slice(), clicked = null, peek = null;
+    var HL = '#ffd54a', PEEK = '#fff0a0';
+    var BASE = { neither: '#ffffff', onlyA: '#dbe6ff', onlyB: '#ffe5d3', both: '#e6d9f2' };
+
+    svg.innerHTML =
+      '<rect id="vr-neither" data-region="neither" x="5" y="5" width="410" height="240" rx="10" fill="#fff" stroke="#0f1b3d" stroke-width="2.5"/>' +
+      '<text x="18" y="30" class="vl" style="text-anchor:start;font-size:20px" fill="#0f1b3d">ξ</text>' +
+      '<circle id="vr-onlyA" data-region="onlyA" cx="155" cy="125" r="85" fill="#dbe6ff"/>' +
+      '<circle id="vr-onlyB" data-region="onlyB" cx="265" cy="125" r="85" fill="#ffe5d3"/>' +
+      '<clipPath id="vclip"><circle cx="265" cy="125" r="85"/></clipPath>' +
+      '<circle id="vr-both" data-region="both" cx="155" cy="125" r="85" clip-path="url(#vclip)" fill="#e6d9f2"/>' +
+      '<circle cx="155" cy="125" r="85" fill="none" stroke="#1d4ed8" stroke-width="2.5" pointer-events="none"/>' +
+      '<circle cx="265" cy="125" r="85" fill="none" stroke="#c2410c" stroke-width="2.5" pointer-events="none"/>' +
+      '<text x="105" y="34" class="vl" fill="#1d4ed8">Pizza (P)</text>' +
+      '<text x="315" y="34" class="vl" fill="#c2410c">Burgers (B)</text>' +
+      '<text id="vv-onlyA" x="108" y="135" class="vn"></text>' +
+      '<text id="vv-both" x="210" y="135" class="vn"></text>' +
+      '<text id="vv-onlyB" x="312" y="135" class="vn"></text>' +
+      '<text id="vv-neither" x="378" y="228" class="vn"></text>';
 
     function vals() { var o = {}; Object.keys(inp).forEach(function (k) { o[k] = clampInt(inp[k], 0, 30, 0); }); return o; }
     function has(r) { return sel.indexOf(r) >= 0; }
-    function fill(r, base) { return has(r) ? HL : base; }
+    function sameSet(a) { return a.length === sel.length && a.every(function (r) { return has(r); }); }
+    function mark(id, on, cls) { var n = $(id); if (n) n.classList.toggle(cls, on); }
 
-    function draw(v) {
-      svg.innerHTML =
-        '<rect data-region="neither" x="5" y="5" width="410" height="240" rx="10" fill="' + fill('neither', '#ffffff') + '" stroke="#0f1b3d" stroke-width="2.5"/>' +
-        '<text x="18" y="30" class="vl" style="text-anchor:start;font-size:20px" fill="#0f1b3d">ξ</text>' +
-        '<circle data-region="onlyA" cx="155" cy="125" r="85" fill="' + fill('onlyA', '#dbe6ff') + '"/>' +
-        '<circle data-region="onlyB" cx="265" cy="125" r="85" fill="' + fill('onlyB', '#ffe5d3') + '"/>' +
-        '<clipPath id="vclip"><circle cx="265" cy="125" r="85"/></clipPath>' +
-        '<circle data-region="both" cx="155" cy="125" r="85" clip-path="url(#vclip)" fill="' + fill('both', '#e6d9f2') + '"/>' +
-        '<circle cx="155" cy="125" r="85" fill="none" stroke="#1d4ed8" stroke-width="2.5" pointer-events="none"/>' +
-        '<circle cx="265" cy="125" r="85" fill="none" stroke="#c2410c" stroke-width="2.5" pointer-events="none"/>' +
-        '<text x="105" y="34" class="vl" fill="#1d4ed8">Pizza (P)</text>' +
-        '<text x="315" y="34" class="vl" fill="#c2410c">Burgers (B)</text>' +
-        '<text x="108" y="135" class="vn">' + v.onlyA + '</text>' +
-        '<text x="210" y="135" class="vn">' + v.both + '</text>' +
-        '<text x="312" y="135" class="vn">' + v.onlyB + '</text>' +
-        '<text x="378" y="228" class="vn">' + v.neither + '</text>';
-    }
-    function render() {
+    function paint() {
       var v = vals(), T = v.onlyA + v.both + v.onlyB + v.neither;
-      draw(v);
-      $('vt-both').textContent = v.both; $('vt-onlyA').textContent = v.onlyA;
-      $('vt-onlyB').textContent = v.onlyB; $('vt-neither').textContent = v.neither;
+      REGS.forEach(function (r) {
+        $('vr-' + r).setAttribute('fill', has(r) ? HL : (peek === r ? PEEK : BASE[r]));
+        $('vv-' + r).textContent = v[r];
+        $('vt-' + r).textContent = v[r];
+        mark('vt-' + r, has(r), 'hl'); mark('vt-' + r, peek === r && !has(r), 'peek');
+      });
       var rP = v.onlyA + v.both, rN = v.onlyB + v.neither, cB = v.both + v.onlyB, cN = v.onlyA + v.neither;
       $('vt-rP').textContent = rP; $('vt-rN').textContent = rN; $('vt-cB').textContent = cB; $('vt-cN').textContent = cN;
       $('vt-all').firstChild.textContent = T;
-      ['both', 'onlyA', 'onlyB', 'neither'].forEach(function (r) { $('vt-' + r).classList.toggle('hl', has(r)); });
+      // totals light up when the event is a whole row or column
+      mark('vt-rP', sameSet(['onlyA', 'both']), 'hl'); mark('vt-rN', sameSet(['onlyB', 'neither']), 'hl');
+      mark('vt-cB', sameSet(['onlyB', 'both']), 'hl'); mark('vt-cN', sameSet(['onlyA', 'neither']), 'hl');
+      // row / column headings light up for the single region being hovered or clicked
+      var focus = peek || (sel.length === 1 ? sel[0] : null);
+      ['vh-rP', 'vh-rN', 'vh-cB', 'vh-cN'].forEach(function (id) { mark(id, !!focus && (WHERE[focus].row === id || WHERE[focus].col === id), 'hl'); });
+      link.innerHTML = focus
+        ? '<b>Same students, two views:</b> in the Venn diagram they are <em>' + WHERE[focus].venn + '</em>; in the table they are in <em>' + WHERE[focus].cell + '</em>: <b>' + v[focus] + '</b> student' + (v[focus] === 1 ? '' : 's') + '.'
+        : 'Hover over or click a region or table cell to see where the same students appear in the other view.';
 
       if (!T) { out.innerHTML = '<p>Enter at least one student.</p>'; return; }
       var count = sel.reduce(function (a, r) { return a + v[r]; }, 0);
@@ -408,21 +566,25 @@
         : '<p class="small muted">' + v.both + ' student(s) like both, so P and B overlap. They are not mutually exclusive.</p>';
       out.innerHTML = html;
     }
-    function pick(region) {
-      clicked = region; sel = [region]; evSel.value = 'custom'; render();
-    }
-    svg.addEventListener('click', function (e) {
-      var t = e.target.closest ? e.target.closest('[data-region]') : null;
-      if (t) pick(t.getAttribute('data-region'));
-    });
-    ['both', 'onlyA', 'onlyB', 'neither'].forEach(function (r) {
+    function pick(region) { clicked = region; sel = [region]; evSel.value = 'custom'; paint(); }
+    function regionOf(e) { var t = e.target && e.target.closest ? e.target.closest('[data-region]') : null; return t ? t.getAttribute('data-region') : null; }
+    function setPeek(r) { if (peek !== r) { peek = r; paint(); } }
+
+    svg.addEventListener('click', function (e) { var r = regionOf(e); if (r) pick(r); });
+    svg.addEventListener('mouseover', function (e) { setPeek(regionOf(e)); });
+    svg.addEventListener('mouseleave', function () { setPeek(null); });
+    REGS.forEach(function (r) {
       var cell = $('vt-' + r);
       cell.addEventListener('click', function () { pick(r); });
+      cell.addEventListener('mouseover', function () { setPeek(r); });
+      cell.addEventListener('mouseleave', function () { setPeek(null); });
+      cell.addEventListener('focus', function () { setPeek(r); });
+      cell.addEventListener('blur', function () { setPeek(null); });
       cell.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(r); } });
     });
-    evSel.addEventListener('change', function () { if (EVS[evSel.value]) { sel = EVS[evSel.value].regs.slice(); render(); } });
-    Object.keys(inp).forEach(function (k) { inp[k].addEventListener('input', render); });
-    render();
+    evSel.addEventListener('change', function () { if (EVS[evSel.value]) { sel = EVS[evSel.value].regs.slice(); paint(); } });
+    Object.keys(inp).forEach(function (k) { inp[k].addEventListener('input', paint); });
+    paint();
   }
 
   document.addEventListener('DOMContentLoaded', function () {

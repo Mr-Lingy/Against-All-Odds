@@ -4,11 +4,11 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>The basics · Against All Odds</title>
-  <link rel="stylesheet" href="../assets/css/style.css">
-  <script defer src="../assets/js/core.js"></script>
-  <script defer src="../assets/js/engine.js"></script>
-  <script defer src="../data/questions.js"></script>
-  <script defer src="../assets/js/learn.js"></script>
+  <link rel="stylesheet" href="../assets/css/style.css?v=20261219b">
+  <script defer src="../assets/js/core.js?v=20261219b"></script>
+  <script defer src="../assets/js/engine.js?v=20261219b"></script>
+  <script defer src="../data/questions.js?v=20261219b"></script>
+  <script defer src="../assets/js/learn.js?v=20261219b"></script>
 </head>
 <body data-root="../" data-nav="basics">
 <main>
@@ -79,23 +79,30 @@
 
     <div class="lab" aria-labelledby="lab1">
       <h3 id="lab1">🎱 Try it: the prize-ball machine</h3>
-      <p class="small muted">Change how many balls of each colour are in the machine, then choose an event. Balls in the event light up. Watch the marker move on the probability scale.</p>
-      <div class="stepper-row">
-        <label for="bag-red">Red<input type="number" id="bag-red" min="0" max="12" value="5"></label>
-        <label for="bag-blue">Blue<input type="number" id="bag-blue" min="0" max="12" value="3"></label>
-        <label for="bag-green">Green<input type="number" id="bag-green" min="0" max="12" value="2"></label>
-        <label for="bag-event">Event
-          <select id="bag-event" style="display:block;margin-top:.15rem">
-            <option value="red">a red ball</option>
-            <option value="blue">a blue ball</option>
-            <option value="green">a green ball</option>
-            <option value="redblue">red or blue</option>
-            <option value="notred">not red</option>
-          </select>
-        </label>
+      <p class="small muted">Set how many balls of each colour are in the machine and choose an event. Balls in the event get a gold ring. Watch the marker move on the probability scale, then release balls and compare what happens with the theory.</p>
+      <div class="machine">
+        <div class="mcol">
+          <div class="mctl"><span class="mb sm" style="background:#d62839" aria-hidden="true"></span><label for="bag-red">Red balls</label><input type="number" id="bag-red" min="0" max="12" value="5"></div>
+          <div class="mctl"><span class="mb sm" style="background:#2f6fcf" aria-hidden="true"></span><label for="bag-blue">Blue balls</label><input type="number" id="bag-blue" min="0" max="12" value="3"></div>
+          <div class="mctl"><span class="mb sm" style="background:#1b9a5f" aria-hidden="true"></span><label for="bag-green">Green balls</label><input type="number" id="bag-green" min="0" max="12" value="2"></div>
+          <div class="mctl ev">
+            <label for="bag-event">Event (what counts as a win)</label>
+            <select id="bag-event">
+              <option value="red">a red ball</option>
+              <option value="blue">a blue ball</option>
+              <option value="green">a green ball</option>
+              <option value="redblue">red or blue</option>
+              <option value="notred">not red</option>
+            </select>
+          </div>
+          <div class="readout" id="bag-readout" aria-live="polite"></div>
+        </div>
+        <div class="mright">
+          <canvas id="bag-canvas" width="340" height="400" role="img" aria-label="Animated ball machine"></canvas>
+          <div class="btn-row" style="justify-content:center"><button type="button" class="btn gold" id="bag-draw">Release one ball</button></div>
+          <p class="small" id="bag-draws" role="status" aria-live="polite"></p>
+        </div>
       </div>
-      <div class="balls" id="bag-balls" role="img" aria-label="The balls in the machine"></div>
-      <div class="readout" id="bag-readout" aria-live="polite"></div>
       <div class="scale" aria-hidden="true">
         <div class="track"></div><div class="mk" id="bag-marker"></div>
         <span class="tk first" style="left:0">0<br>impossible</span>
@@ -103,10 +110,6 @@
         <span class="tk" style="left:50%">½<br>even chance</span>
         <span class="tk" style="left:75%">¾</span>
         <span class="tk last" style="left:100%">1<br>certain</span>
-      </div>
-      <div class="btn-row">
-        <button type="button" class="btn alt" id="bag-draw">Release one ball</button>
-        <span class="small" id="bag-draws" role="status" aria-live="polite"></span>
       </div>
       <p class="small muted">Try it: set blue to 0 and choose "a blue ball". Then set red and blue to 0 and choose "not red". What do you get, and what does that tell you about impossible and certain events?</p>
     </div>
@@ -287,7 +290,7 @@
 
     <div class="lab" aria-labelledby="lab5">
       <h3 id="lab5">🍕 Try it: linked Venn diagram and two-way table</h3>
-      <p class="small muted">A survey asked students if they like Pizza (P) and Burgers (B). Change the four numbers, then pick an event, or click a region or table cell. Both views highlight the same students.</p>
+      <p class="small muted">A survey asked students if they like Pizza (P) and Burgers (B). Change the four numbers, then pick an event. <b>Hover or click</b> any region of the diagram or any cell of the table: both views light up the same students.</p>
       <div class="stepper-row">
         <label for="vn-onlyA">P only<input type="number" id="vn-onlyA" min="0" max="30" value="12"></label>
         <label for="vn-both">Both<input type="number" id="vn-both" min="0" max="30" value="8"></label>
@@ -299,6 +302,7 @@
             <option value="both">likes both P and B</option>
             <option value="xor">likes P or B but not both (exclusive)</option>
             <option value="pizza">likes P</option>
+            <option value="burger">likes B</option>
             <option value="notP">does not like P</option>
             <option value="neither">likes neither</option>
             <option value="custom">the region I clicked</option>
@@ -309,13 +313,14 @@
         <div><svg id="venn-svg" class="vsvg" viewBox="0 0 420 250" role="img" aria-label="Venn diagram of Pizza and Burgers"></svg></div>
         <div class="table-wrap">
           <table class="grid-table" style="width:100%">
-            <tr><th></th><th scope="col">Likes B</th><th scope="col">No B</th><th scope="col">Total</th></tr>
-            <tr><th scope="row">Likes P</th><td id="vt-both" data-region="both" tabindex="0" role="button"></td><td id="vt-onlyA" data-region="onlyA" tabindex="0" role="button"></td><td id="vt-rP"></td></tr>
-            <tr><th scope="row">No P</th><td id="vt-onlyB" data-region="onlyB" tabindex="0" role="button"></td><td id="vt-neither" data-region="neither" tabindex="0" role="button"></td><td id="vt-rN"></td></tr>
+            <tr><th></th><th scope="col" id="vh-cB">Likes B</th><th scope="col" id="vh-cN">No B</th><th scope="col">Total</th></tr>
+            <tr><th scope="row" id="vh-rP">Likes P</th><td id="vt-both" data-region="both" tabindex="0" role="button"></td><td id="vt-onlyA" data-region="onlyA" tabindex="0" role="button"></td><td id="vt-rP"></td></tr>
+            <tr><th scope="row" id="vh-rN">No P</th><td id="vt-onlyB" data-region="onlyB" tabindex="0" role="button"></td><td id="vt-neither" data-region="neither" tabindex="0" role="button"></td><td id="vt-rN"></td></tr>
             <tr><th scope="row">Total</th><td id="vt-cB"></td><td id="vt-cN"></td><td id="vt-all"><b></b></td></tr>
           </table>
         </div>
       </div>
+      <p class="small" id="v-link" aria-live="polite"></p>
       <div class="readout" id="v-readout" aria-live="polite"></div>
       <p class="small muted">Try it: set "Both" to 0. What happens to the overlap, and what does it mean for P(P or B)? Events with no overlap are called <b>mutually exclusive</b>.</p>
     </div>

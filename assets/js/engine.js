@@ -179,24 +179,22 @@
       else editable.push(key);
       return inp;
     }
-    var root = el('div', { class: 'tree', role: 'group', 'aria-label': 'Two-stage tree diagram' }, [el('div', { class: 'root', text: q.rootLabel || 'Start' })]);
-    var ul1 = el('ul');
-    q.stage1.forEach(function (b1, i) {
-      var li = el('li');
-      li.appendChild(el('span', { class: 'edge' }, [el('b', { text: b1.label }), mk('s1-' + i, 'Probability of ' + b1.label + ' on the first pick', b1.answer, Y9.parse(b1.answer).value)]));
-      var ul2 = el('ul');
-      q.stage2[i].forEach(function (b2, j) {
-        var li2 = el('li');
-        var prod = mulFrac(b1.answer, b2.answer);
-        li2.appendChild(el('span', { class: 'edge' }, [el('b', { text: 'then ' + b2.label }), mk('s2-' + i + '-' + j, 'Probability of ' + b2.label + ' second, after ' + b1.label + ' first', b2.answer, Y9.parse(b2.answer).value)]));
-        li2.appendChild(el('span', { class: 'out' }, ['→ P(' + b1.label + ', ' + b2.label + ') =', mk('out-' + i + '-' + j, 'Probability of ' + b1.label + ' then ' + b2.label, prod, Y9.parse(prod).value)]));
-        ul2.appendChild(li2);
-      });
-      li.appendChild(ul2);
-      ul1.appendChild(li);
+    var t = Y9.tree({
+      label: 'Two-stage tree diagram',
+      root: q.rootLabel || 'Start',
+      stage1: q.stage1.map(function (b, i) { return { label: b.label, cls: 'c' + (i % 2) }; }),
+      stage2: q.stage2.map(function (arr) { return arr.map(function (b, j) { return { label: b.label, cls: 'c' + (j % 2) }; }); }),
+      b1: function (i) { return mk('s1-' + i, 'Probability of ' + q.stage1[i].label + ' on the first pick', q.stage1[i].answer, Y9.parse(q.stage1[i].answer).value); },
+      b2: function (i, j) { return mk('s2-' + i + '-' + j, 'Probability of ' + q.stage2[i][j].label + ' second, after ' + q.stage1[i].label + ' first', q.stage2[i][j].answer, Y9.parse(q.stage2[i][j].answer).value); },
+      out: function (i, j) {
+        var prod = mulFrac(q.stage1[i].answer, q.stage2[i][j].answer);
+        return el('span', { class: 'pt-outwrap' }, [
+          el('span', { class: 'small', text: 'P(' + q.stage1[i].label + ', ' + q.stage2[i][j].label + ') =' }),
+          mk('out-' + i + '-' + j, 'Probability of ' + q.stage1[i].label + ' then ' + q.stage2[i][j].label, prod, Y9.parse(prod).value)
+        ]);
+      }
     });
-    root.appendChild(ul1);
-    body.appendChild(root);
+    body.appendChild(el('div', { class: 'treewrap' }, [t.el]));
     return {
       values: function () { var o = {}; editable.forEach(function (k) { o[k] = inputs[k].value; }); return o; },
       restore: function (o) { if (o) editable.forEach(function (k) { if (o[k] != null) inputs[k].value = o[k]; }); },
@@ -368,7 +366,7 @@
     Array.prototype.forEach.call(mounts, function (m) {
       var q = Y9.BANK && Y9.BANK[m.getAttribute('data-question')];
       if (q) Y9.renderQuestion(q, m);
-      else m.appendChild(el('p', { class: 'fb show bad', text: 'Missing question: ' + m.getAttribute('data-question') }));
+      else m.appendChild(el('p', { class: 'fb show bad', text: 'This question could not load (' + m.getAttribute('data-question') + '). If the site was updated recently, refresh with Ctrl+Shift+R (Cmd+Shift+R on a Mac) to get the latest files.' }));
     });
   });
 })();

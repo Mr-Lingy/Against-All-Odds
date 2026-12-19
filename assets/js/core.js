@@ -216,6 +216,76 @@
     return { done: done, total: ids.length };
   };
 
+  /* ---------- tree diagram drawing ----------
+     A left-to-right tree: Start -> first branches -> second branches -> outcomes.
+     Lines are SVG (percent coordinates, so it scales); labels and nodes are HTML so inputs work.
+     spec: { label, root, stage1:[{label,cls}], stage2:[[{label,cls}]],
+             b1(i), b2(i,j), out(i,j)  -> Node or html string,
+             zero(i,j), onPath(i,j), leafH, minW }
+     returns { el, hl(keys) } where keys look like '0-1' (stage1 index - stage2 index). */
+  Y9.tree = function (spec) {
+    var el = Y9.el, s1 = spec.stage1, s2 = spec.stage2;
+    var L = 0; s2.forEach(function (a) { L += a.length; });
+    var H = Math.max(230, L * (spec.leafH || 72));
+    var X = { root: 7, n1: 34, n2: 62, out: 70 };
+    var k = 0, leafY = [], y1 = [];
+    s2.forEach(function (arr) {
+      var ys = arr.map(function () { return ((k++) + 0.5) / L * 100; });
+      leafY.push(ys);
+      y1.push(ys.reduce(function (a, b) { return a + b; }, 0) / ys.length);
+    });
+    var yRoot = y1.reduce(function (a, b) { return a + b; }, 0) / y1.length;
+    var lines = '';
+    s1.forEach(function (n, i) {
+      lines += '<line data-l="1-' + i + '" x1="' + X.root + '" y1="' + yRoot + '" x2="' + X.n1 + '" y2="' + y1[i] + '"/>';
+      s2[i].forEach(function (m, j) {
+        lines += '<line data-l="2-' + i + '-' + j + '" x1="' + X.n1 + '" y1="' + y1[i] + '" x2="' + X.n2 + '" y2="' + leafY[i][j] + '"/>';
+      });
+    });
+    var box = el('div', { class: 'ptree tree', style: 'height:' + H + 'px;min-width:' + (spec.minW || 600) + 'px', role: 'group', 'aria-label': spec.label || 'Tree diagram' });
+    box.innerHTML = '<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">' + lines + '</svg>';
+    function put(parent, c) { if (c == null) return; if (typeof c === 'string') parent.innerHTML = c; else parent.appendChild(c); }
+    function at(cls, x, y, content) {
+      if (content && typeof content !== 'string' && content.tagName === 'INPUT') cls += ' has-input';
+      var n = el('div', { class: cls, style: 'left:' + x + '%;top:' + y + '%' });
+      put(n, content); box.appendChild(n); return n;
+    }
+    function clickable(node, i, j) {
+      node.classList.add('clickable');
+      node.setAttribute('role', 'button'); node.setAttribute('tabindex', '0');
+      node.addEventListener('click', function () { spec.onPath(i, j); });
+      node.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); spec.onPath(i, j); } });
+    }
+    var ref = { n1: [], n2: [], out: [], l1: [], l2: [] };
+    at('nd root', X.root, yRoot, spec.root || 'Start');
+    s1.forEach(function (b, i) {
+      ref.l1[i] = box.querySelector('[data-l="1-' + i + '"]');
+      ref.n1[i] = at('nd ' + (b.cls || ''), X.n1, y1[i], b.label);
+      if (spec.b1) at('pt-lbl', (X.root + X.n1) / 2, (yRoot + y1[i]) / 2, spec.b1(i));
+      ref.n2[i] = []; ref.out[i] = []; ref.l2[i] = [];
+      s2[i].forEach(function (c, j) {
+        ref.l2[i][j] = box.querySelector('[data-l="2-' + i + '-' + j + '"]');
+        ref.n2[i][j] = at('nd ' + (c.cls || ''), X.n2, leafY[i][j], c.label);
+        if (spec.b2) at('pt-lbl', X.n1 + 0.62 * (X.n2 - X.n1), y1[i] + 0.62 * (leafY[i][j] - y1[i]), spec.b2(i, j));   // 62% along the branch, where the two lines have spread apart
+        ref.out[i][j] = at('pt-out', X.out, leafY[i][j], spec.out ? spec.out(i, j) : null);
+        if (spec.zero && spec.zero(i, j)) { [ref.l2[i][j], ref.n2[i][j], ref.out[i][j]].forEach(function (n) { n.classList.add('zero'); }); }
+        if (spec.onPath) { clickable(ref.out[i][j], i, j); clickable(ref.n2[i][j], i, j); }
+      });
+    });
+    function hl(keys) {
+      var set = {}; (keys || []).forEach(function (q) { set[q] = true; });
+      s1.forEach(function (b, i) {
+        var any = false;
+        s2[i].forEach(function (c, j) {
+          var on = !!set[i + '-' + j]; if (on) any = true;
+          ref.l2[i][j].classList.toggle('hl', on); ref.n2[i][j].classList.toggle('hl', on); ref.out[i][j].classList.toggle('hl', on);
+        });
+        ref.l1[i].classList.toggle('hl', any); ref.n1[i].classList.toggle('hl', any);
+      });
+    }
+    return { el: box, hl: hl };
+  };
+
   document.addEventListener('DOMContentLoaded', function () {
     buildChrome();
     initCriteria();
