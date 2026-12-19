@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Yahtzee worksheet (printable) · Against All Odds</title>
+  <link rel="stylesheet" href="../assets/css/style.css?v=20261219e">
+  <script defer src="../assets/js/core.js?v=20261219e"></script>
+  <style>
+    .ws { background: #fff; }
+    .ws .line { border-bottom: 1.5px solid #555; display: inline-block; min-width: 4rem; height: 1.6em; vertical-align: bottom; }
+    .ws .line.w { min-width: 12rem; }
+    .ws .dice-row { display: flex; gap: .8rem; flex-wrap: wrap; margin: .5rem 0 1rem; }
+    .ws .dice-row span { width: 3.2rem; height: 3.2rem; border: 2px solid #333; border-radius: 8px; }
+    .ws .box { border: 1.5px solid #555; border-radius: 6px; min-height: 9rem; margin: .4rem 0 1rem; }
+    .ws .box.s { min-height: 5rem; }
+    .ws .two { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .ws h3 { margin-bottom: .2rem; }
+    @media (max-width: 560px) { .ws .two { grid-template-columns: 1fr; } }
+    @media print { .ws { border: 0; padding: 0; font-size: 14px; } .ws .box { min-height: 5rem; } .ws .dice-row span { width: 2.6rem; height: 2.6rem; } .ws .box.s { min-height: 3rem; } .ws h1 { font-size: 1.4rem; } .ws .box { break-inside: avoid; } }
+  </style>
+</head>
+<body data-root="../" data-nav="yahtzee">
+<main>
+  <p class="no-print"><a href="yahtzee.html">&larr; Back to Round 2</a></p>
+  <div class="btn-row no-print"><button type="button" class="btn gold" onclick="window.print()">Print this worksheet</button></div>
+
+  <section class="card ws" aria-labelledby="h-ws">
+    <h1 id="h-ws" style="margin-top:0">Yahtzee: probability and choice</h1>
+    <p>Name: <span class="line w"></span> &nbsp; Date: <span class="line"></span></p>
+    <p>You need <b>five dice</b>. Roll them, keep any you like, and re-roll the rest <b>once</b>.</p>
+
+    <table class="data">
+      <thead><tr><th>Hand</th><th>Points</th></tr></thead>
+      <tbody>
+        <tr><td>3 of a kind</td><td>20</td></tr>
+        <tr><td>4 of a kind</td><td>30</td></tr>
+        <tr><td>Full house</td><td>25</td></tr>
+        <tr><td>Small straight</td><td>30</td></tr>
+        <tr><td>Large straight</td><td>40</td></tr>
+        <tr><td>Yahtzee</td><td>50</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Step 1: Roll your dice</h3>
+    <div class="dice-row" aria-label="Five boxes to write your dice"><span></span><span></span><span></span><span></span><span></span></div>
+
+    <h3>Step 2: Choose two strategies</h3>
+    <p>Strategy 1: <span class="line w"></span> &nbsp; Dice I keep: <span class="line"></span></p>
+    <p>Strategy 2: <span class="line w"></span> &nbsp; Dice I keep: <span class="line"></span></p>
+
+    <h3>Step 3: Probability</h3>
+    <div class="two">
+      <div><b>Strategy 1</b><div class="box"></div></div>
+      <div><b>Strategy 2</b><div class="box"></div></div>
+    </div>
+
+    <h3>Step 4: Expected value</h3>
+    <div class="two">
+      <div><b>Strategy 1</b><div class="box s"></div></div>
+      <div><b>Strategy 2</b><div class="box s"></div></div>
+    </div>
+
+    <h3>Step 5: Decision</h3>
+    <p>"I should aim for Strategy <span class="line"></span> because it has a higher expected value of <span class="line"></span> compared with Strategy <span class="line"></span> with an expected value of <span class="line"></span> and a <span class="line"></span> probability of success."</p>
+    <p><b>My statement</b> (refer to both the probability and the expected value):</p>
+    <div class="box"></div>
+  </section>
+</main>
+</body>
+</html>
