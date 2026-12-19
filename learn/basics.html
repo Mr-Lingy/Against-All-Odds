@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The basics · Against All Odds</title>
+  <link rel="stylesheet" href="../assets/css/style.css">
+  <script defer src="../assets/js/core.js"></script>
+  <script defer src="../assets/js/engine.js"></script>
+  <script defer src="../data/questions.js"></script>
+  <script defer src="../assets/js/learn.js"></script>
+</head>
+<body data-root="../" data-nav="basics">
+<main>
+
+  <div class="hero">
+    <div class="kicker">Warm-up round</div>
+    <h1>The basics of probability</h1>
+    <p class="lede">Every game show runs on chance. Before you take on the main rounds, get the toolkit: the probability scale, sample spaces, experiments, tree diagrams, and Venn diagrams with two-way tables. Each section has the idea, a worked example, something to play with, and a quick check.</p>
+  </div>
+
+  <section class="card" aria-labelledby="h-intent">
+    <h2 id="h-intent">Learning intention</h2>
+    <p>We are learning to describe chance with numbers, list all the outcomes of one-step and two-step experiments, and use tables, trees and Venn diagrams to work out probabilities, then compare them with what actually happens in experiments.</p>
+    <div class="chips">
+      <span class="chip" title="Maths Y9: list outcomes of two-step experiments with and without replacement using lists, tables, tree diagrams; assign probabilities.">VC2M9P01</span>
+      <span class="chip" title="Maths Y9: use relative frequencies and Venn diagrams / two-way tables for 'and', inclusive 'or' and exclusive 'or' events.">VC2M9P02</span>
+      <span class="chip" title="Maths Y9: repeated chance experiments and simulations with digital tools.">VC2M9P03</span>
+      <span class="chip" title="Builds on Years 7 and 8: sample spaces, probabilities as fractions, decimals and percentages.">Years 7–8 review</span>
+    </div>
+    <h3>Success criteria <span class="small muted">(tick when you can do it)</span></h3>
+    <ul class="criteria" data-page="basics">
+      <li>I can write a probability as a fraction, decimal and percentage, and place it on the 0 to 1 scale.</li>
+      <li>I can list the sample space of a two-step experiment in a table and use it to find probabilities.</li>
+      <li>I can explain the difference between experimental and theoretical probability, and calculate an expected number.</li>
+      <li>I can complete a tree diagram, with and without replacement, and multiply along the branches.</li>
+      <li>I can use a Venn diagram or two-way table to work out 'and', 'or' and 'not' probabilities.</li>
+    </ul>
+    <details>
+      <summary>Key words</summary>
+      <dl class="gloss">
+        <dt>Outcome</dt><dd>One possible result, such as rolling a 4.</dd>
+        <dt>Event</dt><dd>One or more outcomes we are interested in, such as rolling an even number.</dd>
+        <dt>Sample space</dt><dd>The list of <em>all</em> the possible outcomes.</dd>
+        <dt>Equally likely</dt><dd>Every outcome has the same chance, like the faces of a fair die.</dd>
+        <dt>Relative frequency</dt><dd>How often something happened ÷ how many trials were done.</dd>
+        <dt>Replacement</dt><dd>Putting an item back before the next pick, so the next pick starts from the same set.</dd>
+        <dt>Mutually exclusive</dt><dd>Two events that cannot happen at the same time.</dd>
+        <dt>Complement</dt><dd>"Not the event". P(not A) = 1 − P(A).</dd>
+      </dl>
+    </details>
+  </section>
+
+  <nav class="pills" aria-label="Sections on this page">
+    <a href="#s1">1 The scale</a>
+    <a href="#s2">2 Sample spaces</a>
+    <a href="#s3">3 Experiments</a>
+    <a href="#s4">4 Tree diagrams</a>
+    <a href="#s5">5 Venn and tables</a>
+  </nav>
+
+  <!-- ===================== 1 ===================== -->
+  <section class="card" id="s1" aria-labelledby="h1">
+    <h2 id="h1"><span class="step-num">1</span>What is probability?</h2>
+    <p>Probability measures how likely an event is. It is a number from <b>0</b> (impossible) to <b>1</b> (certain), which you can write as a fraction, a decimal or a percentage. An event that is "an even chance" has a probability of ½ = 0.5 = 50%.</p>
+    <div class="rule">
+      <div class="small muted">The golden rule (when every outcome is equally likely)</div>
+      <div class="big">P(event) = <span class="frac"><span>number of favourable outcomes</span><span class="sr">/</span><span>total number of outcomes</span></span></div>
+    </div>
+    <div class="example-box">
+      <h4>Worked example: rolling a die</h4>
+      <p>A fair six-sided die is rolled. What is the probability of an <b>even</b> number?</p>
+      <ul>
+        <li>Total outcomes: 6 (1, 2, 3, 4, 5, 6)</li>
+        <li>Favourable outcomes: 3 (2, 4, 6)</li>
+      </ul>
+      <p>P(even) = <span class="frac"><span>3</span><span class="sr">/</span><span>6</span></span> = <span class="frac"><span>1</span><span class="sr">/</span><span>2</span></span> = 0.5 = 50%</p>
+    </div>
+
+    <div class="lab" aria-labelledby="lab1">
+      <h3 id="lab1">🎱 Try it: the prize-ball machine</h3>
+      <p class="small muted">Change how many balls of each colour are in the machine, then choose an event. Balls in the event light up. Watch the marker move on the probability scale.</p>
+      <div class="stepper-row">
+        <label for="bag-red">Red<input type="number" id="bag-red" min="0" max="12" value="5"></label>
+        <label for="bag-blue">Blue<input type="number" id="bag-blue" min="0" max="12" value="3"></label>
+        <label for="bag-green">Green<input type="number" id="bag-green" min="0" max="12" value="2"></label>
+        <label for="bag-event">Event
+          <select id="bag-event" style="display:block;margin-top:.15rem">
+            <option value="red">a red ball</option>
+            <option value="blue">a blue ball</option>
+            <option value="green">a green ball</option>
+            <option value="redblue">red or blue</option>
+            <option value="notred">not red</option>
+          </select>
+        </label>
+      </div>
+      <div class="balls" id="bag-balls" role="img" aria-label="The balls in the machine"></div>
+      <div class="readout" id="bag-readout" aria-live="polite"></div>
+      <div class="scale" aria-hidden="true">
+        <div class="track"></div><div class="mk" id="bag-marker"></div>
+        <span class="tk first" style="left:0">0<br>impossible</span>
+        <span class="tk" style="left:25%">¼</span>
+        <span class="tk" style="left:50%">½<br>even chance</span>
+        <span class="tk" style="left:75%">¾</span>
+        <span class="tk last" style="left:100%">1<br>certain</span>
+      </div>
+      <div class="btn-row">
+        <button type="button" class="btn alt" id="bag-draw">Release one ball</button>
+        <span class="small" id="bag-draws" role="status" aria-live="polite"></span>
+      </div>
+      <p class="small muted">Try it: set blue to 0 and choose "a blue ball". Then set red and blue to 0 and choose "not red". What do you get, and what does that tell you about impossible and certain events?</p>
+    </div>
+
+    <div class="callout"><b>Common slip:</b> the bottom number is the <em>total</em> number of outcomes, not "the others". If 5 of 20 balls are green, P(green) = 5/20, not 5/15.</div>
+    <div class="host-tip"><b>Host tip:</b> "not" is the complement. P(not A) = 1 − P(A). It is often quicker to count what you <em>don't</em> want.</div>
+
+    <h3>Check your understanding</h3>
+    <div data-question="b1"></div>
+    <div data-question="m1"></div>
+    <div data-question="b10"></div>
+  </section>
+
+  <!-- ===================== 2 ===================== -->
+  <section class="card" id="s2" aria-labelledby="h2">
+    <h2 id="h2"><span class="step-num">2</span>Listing every outcome: sample spaces</h2>
+    <p>For an experiment with two steps, such as rolling two dice or tossing two coins, we list every possible <b>pair</b> of results. The full list is the <b>sample space</b>. A table is a tidy way to build it without missing anything.</p>
+    <div class="example-box">
+      <h4>Worked example: two coin tosses</h4>
+      <div class="table-wrap"><table class="grid-table">
+        <tr><th>1st \ 2nd</th><th>H</th><th>T</th></tr>
+        <tr><th>H</th><td>HH</td><td>HT</td></tr>
+        <tr><th>T</th><td>TH</td><td>TT</td></tr>
+      </table></div>
+      <p>There are 4 equally likely outcomes. Two of them have exactly one head (HT and TH), so P(exactly one head) = <span class="frac"><span>2</span><span class="sr">/</span><span>4</span></span> = <span class="frac"><span>1</span><span class="sr">/</span><span>2</span></span>.</p>
+    </div>
+
+    <div class="lab" aria-labelledby="lab2">
+      <h3 id="lab2">🎲 Try it: the two-dice sample space</h3>
+      <p class="small muted">Each cell shows the <b>sum</b> of the two dice. Pick an event to highlight its cells, or click cells to build your own event. The probability is the highlighted cells out of 36.</p>
+      <div class="controls">
+        <label class="f">Event
+          <select id="dice-event">
+            <option value="custom">My own (click cells)</option>
+            <option value="sum7" selected>the sum is 7</option>
+            <option value="sum2">the sum is 2</option>
+            <option value="lt4">the sum is less than 4</option>
+            <option value="ge10">the sum is at least 10</option>
+            <option value="even">the sum is even</option>
+            <option value="doubles">both dice match (a double)</option>
+            <option value="oddprod">both dice are odd</option>
+          </select>
+        </label>
+      </div>
+      <div class="table-wrap"><table class="dgrid" id="dice-grid" aria-label="Sample space of two dice"></table></div>
+      <div class="readout" id="dice-readout" aria-live="polite"></div>
+      <div class="btn-row">
+        <button type="button" class="btn alt" id="dice-roll">Roll two dice</button>
+        <span class="small" id="dice-rolls" role="status" aria-live="polite"></span>
+      </div>
+      <h4 style="margin-bottom:0">Number of ways to make each sum</h4>
+      <div class="sumbars" id="dice-bars" role="img" aria-label="Bar chart: number of pairs that make each sum from 2 to 12"></div>
+    </div>
+
+    <div class="callout"><b>Common slip:</b> there are 11 possible <em>sums</em> (2 to 12), but they are <b>not</b> equally likely. The 36 <em>pairs</em> are. Always count pairs when you use favourable ÷ total.</div>
+
+    <h3>Check your understanding</h3>
+    <div data-question="b2"></div>
+    <div data-question="b3"></div>
+    <div data-question="b4"></div>
+  </section>
+
+  <!-- ===================== 3 ===================== -->
+  <section class="card" id="s3" aria-labelledby="h3">
+    <h2 id="h3"><span class="step-num">3</span>What should happen, and what actually happens</h2>
+    <p><b>Theoretical probability</b> is what we work out should happen, using the sample space. <b>Experimental probability</b> (also called <b>relative frequency</b>) is what actually happens when we run trials:</p>
+    <div class="rule"><div class="big">relative frequency = <span class="frac"><span>number of times the event happened</span><span class="sr">/</span><span>number of trials</span></span></div></div>
+    <p>With few trials, results can be far from the theory. With many, they settle close to it. That is why we can <b>estimate</b> probabilities we cannot work out, by running lots of trials. If the probability is <i>p</i>, the <b>expected number</b> of times in <i>n</i> trials is <b><i>p</i> × <i>n</i></b>.</p>
+    <div class="example-box">
+      <h4>Worked examples</h4>
+      <p>A spinner lands on red 12 times in 40 spins. Relative frequency = 12/40 = 0.3 = 30%.</p>
+      <p>A fair die is rolled 60 times. Expected number of 6s = <span class="frac"><span>1</span><span class="sr">/</span><span>6</span></span> × 60 = 10. You would usually get <em>about</em> 10, not exactly 10.</p>
+    </div>
+
+    <div class="lab" aria-labelledby="lab3">
+      <h3 id="lab3">🧪 Try it: the experiment lab</h3>
+      <p class="small muted">Run trials and watch the relative frequency line settle. With the <b>mystery spinner</b> the true probability is hidden: run lots of trials, estimate it, then reveal.</p>
+      <div class="controls">
+        <label class="f">What to test
+          <select id="lab-device">
+            <option value="coin">A fair coin lands heads</option>
+            <option value="die">A fair die lands on 6</option>
+            <option value="mystery">The mystery spinner lands on gold</option>
+          </select>
+        </label>
+      </div>
+      <div class="btn-row">
+        <button type="button" class="btn lab-run" data-n="1">Run 1</button>
+        <button type="button" class="btn lab-run" data-n="10">Run 10</button>
+        <button type="button" class="btn lab-run" data-n="100">Run 100</button>
+        <button type="button" class="btn lab-run" data-n="1000">Run 1000</button>
+        <button type="button" class="btn alt" id="lab-reset">Reset</button>
+      </div>
+      <div class="readout" id="lab-stats" aria-live="polite"></div>
+      <svg id="lab-chart" class="chart" viewBox="0 0 640 260" role="img" aria-label="Running relative frequency"></svg>
+      <p class="small muted" id="lab-summary" role="status" aria-live="polite"></p>
+      <div id="lab-mystery" style="display:none">
+        <div class="row">
+          <label for="lab-estimate"><b>My estimate of P(gold):</b></label>
+          <input type="text" id="lab-estimate" placeholder="e.g. 0.4 or 40%" autocomplete="off" style="width:9rem">
+          <button type="button" class="btn gold" id="lab-reveal">Lock in and reveal</button>
+          <button type="button" class="btn alt" id="lab-new">New mystery spinner</button>
+        </div>
+        <p id="lab-msg" role="status" aria-live="polite"></p>
+      </div>
+    </div>
+
+    <div class="callout"><b>Common slip:</b> a fair coin does not "even out" by remembering. After 5 heads in a row, the next toss is still 1/2. Results settle in the long run because the early ones get <em>outnumbered</em>, not cancelled.</div>
+
+    <h3>Check your understanding</h3>
+    <div data-question="e1"></div>
+    <div data-question="b5"></div>
+    <div data-question="b6"></div>
+  </section>
+
+  <!-- ===================== 4 ===================== -->
+  <section class="card" id="s4" aria-labelledby="h4">
+    <h2 id="h4"><span class="step-num">4</span>Tree diagrams: two steps, with and without replacement</h2>
+    <p>A tree diagram shows each step as a set of branches. Write the probability on every branch, then:</p>
+    <ul>
+      <li><b>multiply along</b> the branches to get the probability of a whole path (this means "<em>and then</em>"),</li>
+      <li><b>add</b> the paths that make up your event (this means "<em>or</em>"),</li>
+      <li>check that the branches leaving any one point <b>add to 1</b>.</li>
+    </ul>
+    <p><b>With replacement</b>, the item goes back, so the second step looks exactly like the first. <b>Without replacement</b>, the item stays out, so the second step has fewer items and <em>different</em> probabilities.</p>
+    <div data-question="ex-tree"></div>
+
+    <div class="lab" aria-labelledby="lab4">
+      <h3 id="lab4">🌳 Try it: the tree builder</h3>
+      <p class="small muted">Set the contents of the bag and switch replacement on or off. Click a path to see the multiplication, or choose an event to see which paths add up to it.</p>
+      <div class="stepper-row">
+        <label for="tr-red">Red marbles<input type="number" id="tr-red" min="1" max="8" value="3"></label>
+        <label for="tr-blue">Blue marbles<input type="number" id="tr-blue" min="1" max="8" value="2"></label>
+        <label>Second pick
+          <select id="tr-rep" style="display:block;margin-top:.15rem">
+            <option value="with">With replacement (put it back)</option>
+            <option value="without">Without replacement (keep it out)</option>
+          </select>
+        </label>
+        <label>Event
+          <select id="tr-event" style="display:block;margin-top:.15rem">
+            <option value="custom">Click a path</option>
+            <option value="same">both the same colour</option>
+            <option value="diff">two different colours</option>
+            <option value="tworeds">two reds</option>
+            <option value="oneRed">at least one red</option>
+          </select>
+        </label>
+      </div>
+      <div class="balls" id="tr-bag" role="img" aria-label="The marbles in the bag"></div>
+      <div class="treewrap"><div id="tr-rows"></div></div>
+      <div class="readout" id="tr-readout" aria-live="polite"></div>
+      <p class="small muted" id="tr-note"></p>
+    </div>
+
+    <div class="callout"><b>Common slip:</b> forgetting that without replacement the bag has changed. After a red marble is removed, there are fewer reds <em>and</em> fewer marbles in total.</div>
+
+    <h3>Check your understanding</h3>
+    <div data-question="tr2"></div>
+    <div data-question="b9"></div>
+    <div data-question="tr4"></div>
+  </section>
+
+  <!-- ===================== 5 ===================== -->
+  <section class="card" id="s5" aria-labelledby="h5">
+    <h2 id="h5"><span class="step-num">5</span>Venn diagrams and two-way tables</h2>
+    <p>When data is sorted by two features, a Venn diagram and a two-way table show the <b>same numbers</b> in two ways. Then 'and', 'or' and 'not' questions become counting jobs.</p>
+    <table class="data">
+      <thead><tr><th>Word</th><th>Meaning</th><th>Where it lives</th></tr></thead>
+      <tbody>
+        <tr><td><b>A and B</b></td><td>both</td><td>the overlap</td></tr>
+        <tr><td><b>A or B</b> (inclusive)</td><td>A, or B, or both</td><td>everything inside either circle</td></tr>
+        <tr><td><b>A or B</b> (exclusive)</td><td>one or the other, <em>not</em> both</td><td>both circles, without the overlap</td></tr>
+        <tr><td><b>not A</b></td><td>anything except A</td><td>everything outside circle A</td></tr>
+      </tbody>
+    </table>
+    <p>For counting inclusive 'or': <b>P(A or B) = P(A) + P(B) − P(A and B)</b>. Take away the overlap once, because adding A and B counts it twice.</p>
+
+    <div class="lab" aria-labelledby="lab5">
+      <h3 id="lab5">🍕 Try it: linked Venn diagram and two-way table</h3>
+      <p class="small muted">A survey asked students if they like Pizza (P) and Burgers (B). Change the four numbers, then pick an event, or click a region or table cell. Both views highlight the same students.</p>
+      <div class="stepper-row">
+        <label for="vn-onlyA">P only<input type="number" id="vn-onlyA" min="0" max="30" value="12"></label>
+        <label for="vn-both">Both<input type="number" id="vn-both" min="0" max="30" value="8"></label>
+        <label for="vn-onlyB">B only<input type="number" id="vn-onlyB" min="0" max="30" value="6"></label>
+        <label for="vn-neither">Neither<input type="number" id="vn-neither" min="0" max="30" value="4"></label>
+        <label>Event
+          <select id="v-event" style="display:block;margin-top:.15rem">
+            <option value="or">likes P or B (inclusive)</option>
+            <option value="both">likes both P and B</option>
+            <option value="xor">likes P or B but not both (exclusive)</option>
+            <option value="pizza">likes P</option>
+            <option value="notP">does not like P</option>
+            <option value="neither">likes neither</option>
+            <option value="custom">the region I clicked</option>
+          </select>
+        </label>
+      </div>
+      <div class="grid-2">
+        <div><svg id="venn-svg" class="vsvg" viewBox="0 0 420 250" role="img" aria-label="Venn diagram of Pizza and Burgers"></svg></div>
+        <div class="table-wrap">
+          <table class="grid-table" style="width:100%">
+            <tr><th></th><th scope="col">Likes B</th><th scope="col">No B</th><th scope="col">Total</th></tr>
+            <tr><th scope="row">Likes P</th><td id="vt-both" data-region="both" tabindex="0" role="button"></td><td id="vt-onlyA" data-region="onlyA" tabindex="0" role="button"></td><td id="vt-rP"></td></tr>
+            <tr><th scope="row">No P</th><td id="vt-onlyB" data-region="onlyB" tabindex="0" role="button"></td><td id="vt-neither" data-region="neither" tabindex="0" role="button"></td><td id="vt-rN"></td></tr>
+            <tr><th scope="row">Total</th><td id="vt-cB"></td><td id="vt-cN"></td><td id="vt-all"><b></b></td></tr>
+          </table>
+        </div>
+      </div>
+      <div class="readout" id="v-readout" aria-live="polite"></div>
+      <p class="small muted">Try it: set "Both" to 0. What happens to the overlap, and what does it mean for P(P or B)? Events with no overlap are called <b>mutually exclusive</b>.</p>
+    </div>
+
+    <div class="callout"><b>Common slip:</b> adding the totals of two circles counts the overlap twice. Subtract the 'both' count once.</div>
+
+    <h3>Check your understanding</h3>
+    <div data-question="v1"></div>
+    <div data-question="t1"></div>
+    <div data-question="b7"></div>
+    <div data-question="b8"></div>
+  </section>
+
+  <section class="card soft">
+    <h2>Ready for the main rounds?</h2>
+    <p>You now have the whole toolkit. Put it to work in <a href="../rounds/monty-hall.html"><b>Round 1: Win a Car</b></a>, or keep practising in the <a href="../practice/quiz.html"><b>practice quiz</b></a>.</p>
+  </section>
+
+</main>
+</body>
+</html>

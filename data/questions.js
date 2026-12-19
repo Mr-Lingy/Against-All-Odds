@@ -239,6 +239,98 @@
     worked: '<p>0.655 and 0.667 differ by about 0.012, a small gap you would expect from chance with 200 games.</p>'
   };
 
+  /* ================= THE BASICS PAGE (learn/basics.html) =================
+     Every question here is self-contained so it makes sense on the page it sits on. */
+  B.b1 = {
+    id: 'b1', type: 'selecttable', level: 'guided', colHead: 'Event', selHead: 'How likely is it?',
+    prompt: '<p>Match each event to the best word from the probability scale.</p>',
+    options: ['Impossible', 'Unlikely', 'Even chance', 'Likely', 'Certain'],
+    rows: [
+      { label: 'A fair coin lands on heads or tails.', answer: 'Certain', hint: 'There are no other outcomes, so P = 1.' },
+      { label: 'You roll a 7 on a standard six-sided die.', answer: 'Impossible', hint: 'A standard die only goes up to 6, so P = 0.' },
+      { label: 'A fair coin lands on heads.', answer: 'Even chance', hint: '1 favourable outcome out of 2 equally likely outcomes.' },
+      { label: 'You roll anything except a 6 on a fair die.', answer: 'Likely', hint: '5 of the 6 outcomes work, so P = 5/6, close to 1.' },
+      { label: 'You roll a 6 on a fair die.', answer: 'Unlikely', hint: '1 favourable outcome out of 6, so P = 1/6, close to 0.' }
+    ],
+    hints: ['Work out the probability as a fraction first, then decide whether it sits near 0, near 1/2 or near 1.'],
+    worked: '<p>Certain = 1, impossible = 0, even chance = 1/2. 1/6 is near 0 (unlikely) and 5/6 is near 1 (likely).</p>'
+  };
+  B.b10 = {
+    id: 'b10', type: 'num', level: 'independent', form: 'simplest',
+    prompt: '<p>A machine holds <b>4 red, 3 blue and 3 green</b> balls. One is released at random. What is <b>P(not red)</b>?</p>',
+    answer: 6 / 10,
+    hints: ['"Not red" means every ball that is not red: blue and green together.', 'Or use the complement: P(not red) = 1 − P(red).'],
+    wrong: [{ v: 4 / 10, msg: 'That is P(<em>red</em>), the opposite of what was asked.' }],
+    worked: '<p>Not red: 3 + 3 = 6 balls out of 10, so 6/10 = <b>3/5</b>. Check: 1 − 4/10 = 6/10.</p>'
+  };
+  B.b2 = {
+    id: 'b2', type: 'num', level: 'guided', form: 'simplest',
+    prompt: '<p>Two fair dice are rolled and the numbers are <b>added</b>. What is <b>P(sum is 7)</b>?</p><p class="small muted">Tip: use the sample-space grid above. There are 36 equally likely pairs.</p>',
+    answer: 6 / 36,
+    hints: ['How many of the 36 cells in the grid show a 7?', 'The 7s run along a diagonal: (1,6), (2,5), (3,4), (4,3), (5,2), (6,1).'],
+    wrong: [{ v: 1 / 11, msg: 'That treats the 11 possible sums (2 to 12) as equally likely. They are not: 7 can be made in more ways than 2 can. Count <b>pairs</b> out of 36 instead.' }],
+    worked: '<p>Six pairs make 7, out of 36 equally likely pairs: 6/36 = <b>1/6</b>.</p>'
+  };
+  B.b3 = {
+    id: 'b3', type: 'num', level: 'complete', form: 'simplest',
+    prompt: '<p>Two fair dice are rolled and added. What is <b>P(sum is less than 4)</b>?</p>',
+    answer: 3 / 36,
+    hints: ['Which sums are less than 4? Only 2 and 3.', 'Count the pairs for each: (1,1) makes 2; (1,2) and (2,1) make 3.'],
+    wrong: [{ v: 3 / 11, msg: 'You counted sums, but the 11 sums are not equally likely. Count <b>pairs</b> out of 36.' }],
+    worked: '<p>Sum 2: 1 pair. Sum 3: 2 pairs. Total 3 pairs out of 36: 3/36 = <b>1/12</b>.</p>'
+  };
+  B.b4 = {
+    id: 'b4', type: 'choice', level: 'independent', correct: 'ways',
+    prompt: '<p>When two dice are added there are 11 possible totals (2 to 12), but P(sum = 7) is <b>not</b> 1/11. Why?</p>',
+    options: [
+      { id: 'ways', text: 'Some totals can be made in more ways than others, so the totals are not equally likely.', feedback: 'Yes. 7 can be made 6 ways but 2 only one way. The 36 <em>pairs</em> are equally likely, not the 11 sums.' },
+      { id: 'dice', text: 'Dice are not fair when you roll two at once.', feedback: 'Each die is still fair. The issue is what we count: pairs are equally likely, sums are not.' },
+      { id: 'rule', text: 'The rule P = favourable ÷ total does not work for two dice.', feedback: 'The rule works fine, as long as you count <em>equally likely</em> outcomes. Use the 36 pairs.' }
+    ],
+    worked: '<p>The rule needs equally likely outcomes. The 36 pairs are equally likely; the 11 totals are not.</p>'
+  };
+  B.b5 = {
+    id: 'b5', type: 'num', level: 'guided', unit: 'sixes', prob: false,
+    prompt: '<p>A fair die is rolled <b>120 times</b>. About how many sixes would you <b>expect</b>?</p>',
+    answer: 20, placeholder: 'a number',
+    hints: ['Expected number = probability × number of trials.', 'P(6) = 1/6. What is 1/6 of 120?'],
+    wrong: [{ v: 6, msg: 'That is 120 ÷ 20. Multiply the probability 1/6 by 120 (or divide 120 by 6).' }],
+    worked: '<p>1/6 × 120 = <b>20</b>. In practice you will usually get a number close to 20, but not exactly 20.</p>'
+  };
+  B.b6 = {
+    id: 'b6', type: 'num', level: 'complete', form: 'simplest',
+    prompt: '<p>A spinner landed on blue <b>18 times in 60 spins</b>. What is the <b>relative frequency</b> of blue? Give a simplified fraction.</p>',
+    answer: 18 / 60,
+    hints: ['Relative frequency = times it happened ÷ number of trials.'],
+    worked: '<p>18/60 = <b>3/10</b> (= 0.3 = 30%). This is an <em>estimate</em> of the true probability of blue.</p>'
+  };
+  B.b9 = {
+    id: 'b9', type: 'num', level: 'independent', form: 'simplest',
+    prompt: '<p>A bag has <b>4 red and 1 blue</b> marble. Two marbles are drawn <b>without replacement</b>. What is <b>P(both red)</b>?</p>',
+    answer: 12 / 20,
+    hints: ['First pick: how many red out of how many marbles?', 'After one red is removed, how many red and how many marbles are left?', 'Multiply the two branch probabilities.'],
+    wrong: [{ v: 16 / 25, msg: 'That is the <em>with replacement</em> answer (4/5 × 4/5). Without replacement the second pick is from 4 marbles, not 5.' }],
+    worked: '<p>P(first red) = 4/5. Then 3 red remain out of 4 marbles: 3/4. P(both red) = 4/5 × 3/4 = 12/20 = <b>3/5</b>.</p>'
+  };
+  B.b7 = {
+    id: 'b7', type: 'num', level: 'independent', form: 'simplest',
+    prompt: '<p>In a class of <b>25</b> students, 10 have a dog, 8 have a cat and <b>3 have both</b>. One student is chosen at random. What is <b>P(has a dog or a cat or both)</b>?</p>',
+    answer: 15 / 25,
+    hints: ['Draw a Venn diagram. The 10 dog owners include the 3 who have both.', 'Dog only = 7, cat only = 5, both = 3. Add the three regions inside the circles.'],
+    wrong: [{ v: 18 / 25, msg: 'You added 10 + 8, which counts the 3 students with both pets <b>twice</b>. Subtract them once: 10 + 8 − 3.' }],
+    worked: '<p>7 + 3 + 5 = 15 students have at least one pet. P = 15/25 = <b>3/5</b>. Formula: 10/25 + 8/25 − 3/25 = 15/25.</p>'
+  };
+  B.b8 = {
+    id: 'b8', type: 'choice', level: 'independent', correct: 'evenodd',
+    prompt: '<p>Two events are <b>mutually exclusive</b> if they cannot both happen on the same roll. A fair die is rolled. Which pair of events is mutually exclusive?</p>',
+    options: [
+      { id: 'evenodd', text: 'Rolling an even number, and rolling an odd number.', feedback: 'Yes. No number is both even and odd, so the events cannot overlap.' },
+      { id: 'evengt3', text: 'Rolling an even number, and rolling more than 3.', feedback: 'Both happen if you roll a 4 or a 6, so they overlap.' },
+      { id: 'primeodd', text: 'Rolling a prime number, and rolling an odd number.', feedback: 'Both happen if you roll a 3 or a 5, so they overlap.' }
+    ],
+    worked: '<p>Mutually exclusive means <b>no shared outcomes</b>. In a Venn diagram, the circles would not overlap, so P(A and B) = 0.</p>'
+  };
+
   /* ================= MONTY HALL ROUND (Round 1: Win a Car) ================= */
   B.mh1 = {
     id: 'mh1', type: 'num', level: 'guided', form: 'simplest',

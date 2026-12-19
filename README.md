@@ -9,6 +9,7 @@ Aligned to Victorian Curriculum F–10 Version 2.0, Mathematics Year 9 Probabili
 | Path | What it is |
 |---|---|
 | `index.html` | Home page with progress on each round |
+| `learn/basics.html` | Warm-up: the basics of probability, with a worked example, an interactive and quick checks in each of five sections |
 | `rounds/monty-hall.html` | Round 1: Win a Car. Predict, play, pool class data, simulate, explain, write the report |
 | `practice/quiz.html` | Practice quiz with instant feedback, hints, worked solutions and a confidence check |
 | `teacher/index.html` | Curriculum map, status and editing notes |
@@ -16,7 +17,7 @@ Aligned to Victorian Curriculum F–10 Version 2.0, Mathematics Year 9 Probabili
 | `assets/css/style.css` | All styles (includes print styles) |
 | `assets/js/core.js` | Shared helpers: storage, answer parsing, header and footer, checklists, step locking |
 | `assets/js/engine.js` | Question renderer: number, choice, Venn / two-way table, tree diagram, select-table |
-| `assets/js/quiz.js`, `montyhall.js`, `home.js` | Page-specific behaviour |
+| `assets/js/learn.js`, `quiz.js`, `montyhall.js`, `home.js` | Page-specific behaviour |
 
 Round 2 (Yahtzee) currently links to the existing guide. The final round is intentionally not built yet.
 

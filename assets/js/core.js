@@ -123,6 +123,7 @@
   var ROOT = '';
   var NAV = [
     { id: 'home', label: 'Home', href: 'index.html' },
+    { id: 'basics', label: 'The basics', href: 'learn/basics.html' },
     { id: 'monty', label: 'Round 1: Win a Car', href: 'rounds/monty-hall.html' },
     { id: 'yahtzee', label: 'Round 2: Yahtzee', href: 'https://sites.google.com/stpeters.vic.edu.au/yahtzee-step-by-step/home', external: true },
     { id: 'practice', label: 'Practice quiz', href: 'practice/quiz.html' },
