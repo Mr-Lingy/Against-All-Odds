@@ -434,90 +434,11 @@
       s.push(document.getElementById('yr-why').value || '');
       return s.join('\n');
     }
-    /* ---- Word-friendly version: real tables with inline styles, fixed to the page width ---- */
-    function esc(t) { return String(t == null ? '' : t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
-    function para(t) { return t ? '<p>' + esc(t).replace(/\n/g, '<br>') + '</p>' : ''; }
-    var CELL = 'border:1px solid #000;padding:3pt 4pt;text-align:center;font-size:10pt;width:12%;';
-    function spaceTable(a) {
-      if (a.k === 0 || a.k >= 3) return '<p style="font-size:10pt">' + (a.k === 0 ? 'No dice re-rolled: 1 outcome.' : a.k + ' dice re-rolled: ' + a.total + ' outcomes, ' + a.fav + ' favourable.') + '</p>';
-      var h = '<table style="border-collapse:collapse;table-layout:fixed;width:100%"><tbody>';
-      if (a.k === 1) {
-        h += '<tr><td style="' + CELL + 'background:#e8e8e8"><b>Die shows</b></td>' + a.outcomes.map(function (o) { return '<td style="' + CELL + '">' + o.vals[0] + '</td>'; }).join('') + '</tr>';
-        h += '<tr><td style="' + CELL + 'background:#e8e8e8"><b>Favourable?</b></td>' + a.outcomes.map(function (o) { return '<td style="' + CELL + (o.ok ? 'background:#c9f0dc' : '') + '">' + (o.ok ? '✓' : '') + '</td>'; }).join('') + '</tr>';
-      } else {
-        h += '<tr><td style="' + CELL + 'background:#e8e8e8"></td>';
-        for (var c = 1; c <= 6; c++) h += '<td style="' + CELL + 'background:#e8e8e8"><b>' + c + '</b></td>';
-        h += '</tr>';
-        for (var r = 1; r <= 6; r++) {
-          h += '<tr><td style="' + CELL + 'background:#e8e8e8"><b>' + r + '</b></td>';
-          for (c = 1; c <= 6; c++) { var o = a.outcomes[(r - 1) + (c - 1) * 6]; h += '<td style="' + CELL + (o.ok ? 'background:#c9f0dc' : '') + '">' + (o.ok ? '✓' : '&nbsp;') + '</td>'; }
-          h += '</tr>';
-        }
-      }
-      return h + '</tbody></table>';
-    }
-    function reportHtml() {
-      var d = decision(), v = function (id) { var e = document.getElementById('yr-' + id); return (e && e.value) || '___'; };
-      var h = '<div style="font-family:Calibri,Arial,sans-serif;font-size:11pt">';
-      h += '<h1 style="font-size:18pt">Yahtzee: probability and choice</h1>';
-      h += '<h2 style="font-size:13pt">1. My roll</h2><p>' + esc(handText(lab.hand)) + '</p>';
-      h += '<h2 style="font-size:13pt">2. My two strategies</h2><ul>';
-      d.res.forEach(function (a, i) { h += '<li>Strategy ' + (i + 1) + ': ' + esc(a.cat.name) + ' (' + a.pts + ' points). Keep ' + (a.held.length ? esc(handText(a.held)) : 'nothing') + ', re-roll ' + a.k + '.</li>'; });
-      h += '</ul>';
-      h += '<h2 style="font-size:13pt">3. Probability</h2>';
-      h += para(document.getElementById('yr-how').value);
-      d.res.forEach(function (a, i) {
-        h += '<p><b>Strategy ' + (i + 1) + ': ' + esc(a.cat.name) + '</b></p>' + spaceTable(a);
-        h += '<p>Probability = ' + a.fav + '/' + a.total + ' = ' + esc(frac(a.fav, a.total)) + ' ≈ ' + pctText(a.p) + '</p>';
-      });
-      h += para(document.getElementById('yr-work').value);
-      h += '<h2 style="font-size:13pt">4. Expected value</h2>';
-      h += '<table style="border-collapse:collapse;table-layout:fixed;width:100%"><thead><tr>' +
-        ['Strategy', 'Aiming for', 'Probability', 'Points', 'Expected value'].map(function (t) { return '<td style="' + CELL + 'background:#e8e8e8"><b>' + t + '</b></td>'; }).join('') + '</tr></thead><tbody>';
-      d.res.forEach(function (a, i) {
-        h += '<tr>' + [i + 1, esc(a.cat.name), esc(frac(a.fav, a.total)) + ' (' + pctText(a.p) + ')', a.pts, evText(a.ev)].map(function (t) { return '<td style="' + CELL + '">' + t + '</td>'; }).join('') + '</tr>';
-      });
-      h += '</tbody></table>';
-      h += '<h2 style="font-size:13pt">5. Decision</h2>';
-      h += '<p>I should aim for Strategy ' + esc(v('frame-a')) + ' because it has a higher expected value of ' + esc(v('frame-ev')) + ' compared with Strategy ' + esc(v('frame-b')) + ' with an expected value of ' + esc(v('frame-evb')) + ' and a ' + esc(v('frame-pct')) + ' probability of success.</p>';
-      h += para(document.getElementById('yr-why').value);
-      return h + '</div>';
-    }
-    function wordFile() {
-      return '<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40"><head><meta charset="utf-8"><title>Yahtzee report</title>' +
-        '<style>@page{size:21cm 29.7cm;margin:2cm}body{font-family:Calibri,Arial,sans-serif}</style></head><body>' + reportHtml() + '</body></html>';
-    }
     var note = document.getElementById('yr-note');
-    function legacyCopy(html) {
-      var box = document.createElement('div');
-      box.contentEditable = 'true'; box.style.cssText = 'position:fixed;left:-9999px;top:0;width:17cm';
-      box.innerHTML = html; document.body.appendChild(box);
-      var r = document.createRange(); r.selectNodeContents(box);
-      var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r);
-      var ok = false; try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
-      sel.removeAllRanges(); document.body.removeChild(box); return ok;
-    }
     document.getElementById('yr-copy').addEventListener('click', function () {
-      var html = reportHtml(), text = reportText();
-      var done = function () { note.textContent = '✔ Copied with tables. Paste it into Word (Ctrl+V). If a table looks too wide, select it and choose Layout, AutoFit, AutoFit Window.'; };
-      var fallback = function () {
-        if (legacyCopy(html)) done();
-        else if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(function () { note.textContent = 'Copied as plain text only (this browser blocked rich copy). Use "Download for Word" to keep the tables.'; }, function () { note.textContent = 'Could not copy. Use "Download for Word" instead.'; });
-        else note.textContent = 'Copy is not available in this browser. Use "Download for Word" instead.';
-      };
-      if (navigator.clipboard && window.ClipboardItem && navigator.clipboard.write) {
-        try {
-          navigator.clipboard.write([new ClipboardItem({ 'text/html': new Blob([html], { type: 'text/html' }), 'text/plain': new Blob([text], { type: 'text/plain' }) })]).then(done, fallback);
-        } catch (e) { fallback(); }
-      } else fallback();
-    });
-    var dl = document.getElementById('yr-word');
-    if (dl) dl.addEventListener('click', function () {
-      var url = URL.createObjectURL(new Blob(['\ufeff', wordFile()], { type: 'application/msword' }));
-      var a = document.createElement('a'); a.href = url; a.download = 'Yahtzee report.doc';
-      document.body.appendChild(a); a.click(); document.body.removeChild(a);
-      setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
-      note.textContent = '✔ Downloaded "Yahtzee report.doc". Open it in Word; it is set to A4 with tables that fit the page.';
+      var t = reportText();
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(function () { note.textContent = '✔ Copied. Paste it into your document and add your table or tree diagram.'; }, function () { note.textContent = 'Could not copy. Select the text yourself.'; });
+      else note.textContent = 'Copy is not available in this browser. Use Print instead.';
     });
     document.getElementById('yr-print').addEventListener('click', function () {
       showData();
@@ -525,6 +446,6 @@
       window.print();
       setTimeout(function () { document.body.classList.remove('printing-report'); }, 500);
     });
-    Y9.yz._reportText = reportText; Y9.yz._reportHtml = reportHtml; Y9.yz._wordFile = wordFile;
+    Y9.yz._reportText = reportText;
   }
 })();
