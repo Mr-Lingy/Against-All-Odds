@@ -1,0 +1,32 @@
+/* home.js - fills the progress bars on the home page from saved progress. */
+(function () {
+  'use strict';
+  var Y9 = window.Y9;
+
+  document.addEventListener('DOMContentLoaded', function () {
+    var quizIds = [];
+    (Y9.QUIZ || []).forEach(function (s) {
+      s.items.forEach(function (it) {
+        if (typeof it === 'string' && !Y9.BANK[it].display) quizIds.push(it);
+      });
+    });
+    var montyIds = ['e2', 'e3', 'mh1', 'mh2', 'mh3', 'mh4', 'mh6', 'mh7', 'mh8'];
+
+    function paint(prefix, ids, extra) {
+      var p = Y9.progressFor(ids);
+      var bar = document.getElementById(prefix + '-bar');
+      var txt = document.getElementById(prefix + '-txt');
+      if (bar) bar.style.width = Math.round(100 * p.done / p.total) + '%';
+      if (txt) txt.textContent = p.done + ' of ' + p.total + ' questions correct' + (extra || '');
+    }
+    function refresh() {
+      var predicted = !!Y9.store.get('mh.prediction', null);
+      var t = Y9.store.get('mh.trials', null);
+      var games = t ? t.keep.n + t.sw.n : 0;
+      var extra = (predicted ? ' · prediction locked in' : ' · prediction not made yet') + (games ? ' · ' + games + ' games played' : '');
+      paint('monty', montyIds, extra);
+      paint('quiz', quizIds, '');
+    }
+    refresh();
+  });
+})();

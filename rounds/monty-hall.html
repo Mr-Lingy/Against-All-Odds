@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Round 1: Win a Car · Against All Odds</title>
+  <link rel="stylesheet" href="../assets/css/style.css">
+  <script defer src="../assets/js/core.js"></script>
+  <script defer src="../assets/js/engine.js"></script>
+  <script defer src="../data/questions.js"></script>
+  <script defer src="../assets/js/montyhall.js"></script>
+</head>
+<body data-root="../" data-nav="monty">
+<main>
+
+  <div class="hero">
+    <div class="kicker">Round 1</div>
+    <h1>Win a Car: the game show paradox</h1>
+    <p class="lede">Three doors. One car. Two goats. Almost everyone's first instinct about this game is wrong, including many mathematicians'. Your job: predict, test, simulate, then explain why.</p>
+  </div>
+
+  <nav class="pills" aria-label="Steps in this round">
+    <a href="#step-predict">1 Predict</a>
+    <a href="#step-play">2 Play</a>
+    <a href="#step-pool">3 Pool data</a>
+    <a href="#step-sim">4 Simulate</a>
+    <a href="#step-explain">5 Explain</a>
+    <a href="#report">6 Report</a>
+  </nav>
+
+  <section class="card" aria-labelledby="h-intent">
+    <h2 id="h-intent">Learning intention</h2>
+    <p>We are learning to compare what we <b>expect</b> (theoretical probability) with what we <b>observe</b> (experiments and simulations), and to explain surprising results using a table or tree diagram.</p>
+    <div class="chips">
+      <span class="chip" title="Maths Y9: list outcomes of two-step experiments (lists, tables, tree diagrams) and assign probabilities.">VC2M9P01</span>
+      <span class="chip" title="Maths Y9: use relative frequencies from collected data to estimate probabilities.">VC2M9P02</span>
+      <span class="chip" title="Maths Y9: design and run repeated experiments and simulations with digital tools.">VC2M9P03</span>
+      <span class="chip sci" title="Science Inquiry: questioning and predicting; processing and analysing data; evaluating.">Science Inquiry</span>
+    </div>
+    <h3>Success criteria <span class="small muted">(tick when you can do it)</span></h3>
+    <ul class="criteria" data-page="monty">
+      <li>I can explain how the game works and what decision the player faces.</li>
+      <li>I can make a prediction and justify it before testing.</li>
+      <li>I can list every possible case (the sample space) in a table or tree diagram.</li>
+      <li>I can compare experimental results from small and large samples with the theoretical probability.</li>
+      <li>I can use a simulation to estimate probabilities.</li>
+      <li>I can explain why switching works, and when it would not.</li>
+    </ul>
+    <details>
+      <summary>The rules, and a few key words</summary>
+      <ol>
+        <li>The car is hidden behind one of 3 doors at random. The other two hide goats.</li>
+        <li>You pick a door. It stays closed.</li>
+        <li>The host <b>knows</b> where the car is. He opens one of the <b>other</b> doors, always one with a goat.</li>
+        <li>You may <b>keep</b> your door or <b>switch</b> to the other closed door. Then everything is revealed.</li>
+      </ol>
+      <dl class="gloss">
+        <dt>Sample space</dt><dd>A list of all the possible outcomes.</dd>
+        <dt>Theoretical probability</dt><dd>What we work out should happen, from the sample space.</dd>
+        <dt>Experimental probability (relative frequency)</dt><dd>wins ÷ games played, from real trials.</dd>
+        <dt>Simulation</dt><dd>Using a computer to run a chance experiment thousands of times.</dd>
+      </dl>
+    </details>
+  </section>
+
+  <!-- STEP 1 -->
+  <section class="card" id="step-predict" aria-labelledby="h-predict">
+    <h2 id="h-predict"><span class="step-num">1</span>Make your prediction</h2>
+    <p>You pick Door 1. The host, who knows where the car is, opens Door 3 and shows a goat. Which statement do you think is true?</p>
+    <form id="mh-predict" novalidate>
+      <fieldset>
+        <legend>Choose one</legend>
+        <ul class="opts">
+          <li><label><input type="radio" name="pred" value="keep"><span><b>Keeping</b> Door 1 gives me a better chance of the car.</span></label></li>
+          <li><label><input type="radio" name="pred" value="sw"><span><b>Switching</b> to Door 2 gives me a better chance of the car.</span></label></li>
+          <li><label><input type="radio" name="pred" value="same"><span>It <b>makes no difference</b>: it's 50/50.</span></label></li>
+        </ul>
+      </fieldset>
+      <label for="pred-why"><b>Why do you think that?</b> Write one or two sentences. There are no wrong predictions, only untested ones.</label>
+      <textarea id="pred-why" placeholder="I think … because …"></textarea>
+      <fieldset class="conf">
+        <legend>How sure are you?</legend>
+        <label><input type="radio" name="pconf" value="guess"> Just a guess</label>
+        <label><input type="radio" name="pconf" value="fairly"> Fairly sure</label>
+        <label><input type="radio" name="pconf" value="certain"> Certain</label>
+      </fieldset>
+      <div class="btn-row"><button class="btn gold" type="submit">Lock in my prediction</button><span id="pred-status" class="small" role="status" aria-live="polite"></span></div>
+    </form>
+  </section>
+
+  <!-- STEP 2 -->
+  <section class="card" id="step-play" data-needs="predict" data-lock-msg="Lock in your prediction in Step 1 to unlock the game." aria-labelledby="h-play">
+    <h2 id="h-play"><span class="step-num">2</span>Play it yourself</h2>
+    <p>Play at least <b>10 games where you always keep</b> and <b>10 where you always switch</b>. Decide your strategy for each game honestly. Your results are recorded for you.</p>
+    <div class="doors" id="doors"></div>
+    <p class="stage-msg" id="stage-msg" role="status" aria-live="polite"></p>
+    <div class="btn-row" id="game-actions" style="justify-content:center"></div>
+    <h3>My results so far</h3>
+    <div class="table-wrap">
+      <table class="data">
+        <thead><tr><th>Strategy</th><th>Wins</th><th>Games</th><th>Win %</th></tr></thead>
+        <tbody id="my-trials"></tbody>
+      </table>
+    </div>
+    <div class="btn-row">
+      <button type="button" class="btn alt" id="copy-trials">Copy my results for the class sheet</button>
+      <button type="button" class="btn alt" id="clear-trials">Clear my results</button>
+    </div>
+    <p class="small muted" id="copy-note" role="status" aria-live="polite"></p>
+    <p><b>Pause and think:</b> with only 10 games per strategy, could a result of 5/10 for keeping and 6/10 for switching happen by chance? What would you need to be more confident?</p>
+  </section>
+
+  <!-- STEP 3 -->
+  <section class="card" id="step-pool" data-needs="predict" data-lock-msg="Lock in your prediction in Step 1 first." aria-labelledby="h-pool">
+    <h2 id="h-pool"><span class="step-num">3</span>Pool the class data</h2>
+    <p>Your teacher will share a class sheet. Paste everyone's results below, <b>one line per student</b>, as four numbers: <code>keep wins, keep games, switch wins, switch games</code>. Bigger samples give more reliable relative frequencies.</p>
+    <textarea id="pool-input" aria-label="Class results, one line per student" placeholder="3,10,7,10&#10;4,10,6,10&#10;2,12,8,11"></textarea>
+    <label><input type="checkbox" id="pool-mine" checked> Include my own results from Step 2</label>
+    <div id="pool-out" aria-live="polite"></div>
+    <div data-question="e2"></div>
+    <div data-question="e3"></div>
+  </section>
+
+  <!-- STEP 4 -->
+  <section class="card" id="step-sim" data-needs="predict" data-lock-msg="Lock in your prediction in Step 1 first." aria-labelledby="h-sim">
+    <h2 id="h-sim"><span class="step-num">4</span>Simulate thousands of games</h2>
+    <p>The computer can play far more games than your class can. Press <b>Run</b> several times and watch the lines settle. Change the settings to test <em>what if…</em> questions. Changing a setting starts a new experiment.</p>
+    <div class="controls">
+      <label class="f">Number of doors<input type="number" id="sim-doors" min="3" max="100" value="3"></label>
+      <label class="f">Host behaviour
+        <select id="sim-host">
+          <option value="knows">Host knows and always opens goat doors</option>
+          <option value="random">Host opens a random door (might reveal the car)</option>
+        </select>
+      </label>
+      <label class="f">Games per click
+        <select id="sim-n"><option>1</option><option>10</option><option>100</option><option selected>1000</option><option>10000</option></select>
+      </label>
+    </div>
+    <div class="btn-row">
+      <button type="button" class="btn gold" id="sim-run">Run</button>
+      <button type="button" class="btn alt" id="sim-reset">Reset</button>
+    </div>
+    <div class="table-wrap">
+      <table class="data">
+        <thead><tr><th>Strategy</th><th>Wins</th><th>Valid games</th><th>Win %</th><th>Theory</th></tr></thead>
+        <tbody id="sim-table"></tbody>
+      </table>
+    </div>
+    <p class="small muted" id="sim-void"></p>
+    <svg id="sim-chart" class="chart" viewBox="0 0 640 300" role="img" aria-label="Chart of running win percentage"></svg>
+    <div class="legend" aria-hidden="true">
+      <span><i style="border-color:#1d4ed8"></i>Keep (data)</span>
+      <span><i style="border-color:#c2410c"></i>Switch (data)</span>
+      <span><i style="border-color:#1d4ed8;border-top-style:dashed"></i>Keep (theory)</span>
+      <span><i style="border-color:#c2410c;border-top-style:dashed"></i>Switch (theory)</span>
+    </div>
+    <p id="sim-summary" role="status" aria-live="polite"></p>
+    <p class="small muted">Look at the left of the chart: after only a few games the lines jump around. What happens as the number of games grows?</p>
+  </section>
+
+  <!-- STEP 5 -->
+  <section class="card" id="step-explain" data-needs="predict" data-lock-msg="Lock in your prediction in Step 1 first." aria-labelledby="h-explain">
+    <h2 id="h-explain"><span class="step-num">5</span>Explain it with probability</h2>
+    <p>Now find the <b>theoretical</b> probability. Work down the questions: each one builds on the last.</p>
+    <div data-question="mh1"></div>
+    <div data-question="mh2"></div>
+    <div data-question="mh3"></div>
+    <div data-question="mh4"></div>
+    <div class="card soft">
+      <h3>Draw it</h3>
+      <p>For your report, draw a <b>tree diagram</b> for the game. First branches: where the car is (Door 1, 2, 3, each 1/3). Second: the host's action. Then mark which paths are wins for keeping and which for switching. Add up the probabilities of each strategy's winning paths.</p>
+    </div>
+    <h3>Test the idea</h3>
+    <div data-question="mh6"></div>
+    <div data-question="mh7"></div>
+    <div data-question="mh8"></div>
+  </section>
+
+  <!-- STEP 6 -->
+  <section class="card" id="report" data-needs="predict" data-lock-msg="Lock in your prediction in Step 1 first." aria-labelledby="h-report">
+    <h2 id="h-report"><span class="step-num">6</span>Write your report</h2>
+    <p>Your report has four parts. What you write is saved automatically in this browser. When you're done, copy it into your document and add your <b>table or tree diagram</b> from Step 5.</p>
+
+    <h3>1. Introduction: how the game is played</h3>
+    <p class="small muted">Explain it so someone who has never seen it could play. Include the goal, what the player chooses, what the host does, and the decision the player faces.</p>
+    <textarea id="rep-intro" aria-label="Introduction" placeholder="The aim of the game is to … First the player … Then the host … Finally the player must decide …"></textarea>
+
+    <h3>2 and 3. Hypothesis and results: your evidence</h3>
+    <p class="small muted">This is pulled together from what you did in Steps 1 to 4.</p>
+    <div class="card soft" id="rep-data" aria-live="polite"></div>
+    <div class="btn-row"><button type="button" class="btn alt" id="rep-refresh">Refresh from my latest data</button></div>
+    <p class="small muted">Describe what the data shows. Compare your small sample with the class sample and the simulation. Which do you trust most, and why?</p>
+    <textarea id="rep-results" aria-label="Results commentary" placeholder="My own 10 games showed … The class data (… games) showed … The simulation (… games) showed … The more games we played, the …"></textarea>
+
+    <h3>4. Discussion: the true theoretical probability</h3>
+    <p class="small muted">Use your table or tree diagram. Explain <em>why</em> switching wins 2/3 of the time. Where does the 2/3 come from, and what does the host's knowledge do?</p>
+    <textarea id="rep-discussion" aria-label="Discussion" placeholder="At the start, my door has a … chance of hiding the car, so the other doors together have … When the host opens a goat door, … Therefore …"></textarea>
+    <p><b>Finish with this sentence:</b></p>
+    <p>"My data shows that switching doors gives a win rate of
+      <input type="text" id="rep-pct-switch" aria-label="Switch win rate" style="width:6rem" placeholder="__%">,
+      while keeping gives a win rate of
+      <input type="text" id="rep-pct-keep" aria-label="Keep win rate" style="width:6rem" placeholder="__%">.
+      Therefore, the best strategy is to
+      <input type="text" id="rep-best" aria-label="Best strategy" style="width:9rem" placeholder="keep / switch">."</p>
+    <h3>Extension</h3>
+    <p class="small muted">Which change to the game would remove the advantage of switching? What happens with 100 doors? Use your simulator evidence.</p>
+    <textarea id="rep-strategy" aria-label="Extension" placeholder="If the host did not know where the car was … With 100 doors …"></textarea>
+    <div class="btn-row no-print">
+      <button type="button" class="btn gold" id="rep-copy">Copy report text</button>
+      <button type="button" class="btn alt" id="rep-print">Print or save as PDF</button>
+    </div>
+    <p class="small muted" id="rep-note" role="status" aria-live="polite"></p>
+  </section>
+
+</main>
+</body>
+</html>

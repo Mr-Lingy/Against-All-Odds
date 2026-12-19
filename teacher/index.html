@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Teacher notes · Against All Odds</title>
+  <link rel="stylesheet" href="../assets/css/style.css">
+  <script defer src="../assets/js/core.js"></script>
+</head>
+<body data-root="../" data-nav="teacher">
+<main>
+
+  <div class="hero">
+    <div class="kicker">For teachers</div>
+    <h1>Teacher notes</h1>
+    <p class="lede">Curriculum map, what is built so far, how to edit it, and how to host it. Nothing on this page is needed by students.</p>
+  </div>
+
+  <section class="card" aria-labelledby="h-map">
+    <h2 id="h-map">Curriculum map: Victorian Curriculum F–10 Version 2.0</h2>
+    <div class="table-wrap">
+      <table class="data">
+        <thead><tr><th>Descriptor</th><th>Where it is covered</th><th>Still to cover</th></tr></thead>
+        <tbody>
+          <tr>
+            <td><b><a href="https://victoriancurriculum.vcaa.vic.edu.au/Curriculum/ContentDescription/VC2M9P01" target="_blank" rel="noopener">VC2M9P01</a></b><br>List all outcomes for two-step chance experiments, with and without replacement, using lists, tree diagrams, tables or arrays; assign probabilities to outcomes and events.</td>
+            <td>Round 1 (Monty Hall table and tree); practice quiz sections 3 and 4 (tree builder with and without replacement, dependent events).</td>
+            <td>Yahtzee round (re-roll sample spaces). Three-stage trees are an elaboration not yet covered.</td>
+          </tr>
+          <tr>
+            <td><b><a href="https://victoriancurriculum.vcaa.vic.edu.au/Curriculum/ContentDescription/VC2M9P02" target="_blank" rel="noopener">VC2M9P02</a></b><br>Calculate relative frequencies from given or collected data to estimate probabilities of events involving 'and', inclusive 'or' and exclusive 'or'.</td>
+            <td>Round 1 pooled class data (relative frequency from collected data); practice quiz section 2 (Venn diagrams and two-way tables, 'and', inclusive and exclusive 'or').</td>
+            <td>Collecting <em>and</em> classifying your own survey data into a Venn or two-way table is not yet an activity.</td>
+          </tr>
+          <tr>
+            <td><b><a href="https://victoriancurriculum.vcaa.vic.edu.au/Curriculum/ContentDescription/VC2M9P03" target="_blank" rel="noopener">VC2M9P03</a></b><br>Design and conduct repeated chance experiments and simulations using digital tools to estimate probabilities that cannot be determined exactly.</td>
+            <td>Round 1 simulator (with and without a knowing host, 3 to 100 doors, up to 200,000 games, running-percentage chart).</td>
+            <td>Students use the simulator but do not yet <em>design</em> an experiment. This is the natural gap for the final round. The P03 elaborations also suggest Aboriginal and/or Torres Strait Islander children's instructive games (for example Gorri), which would add a cross-curriculum link.</td>
+          </tr>
+          <tr>
+            <td><b>Science Inquiry</b> (VC2.0)</td>
+            <td>Round 1 follows a prediction, investigation, results and discussion cycle, and the report structure matches your assessment task.</td>
+            <td>Exact VC2.0 Science descriptors still need mapping by you (codes not verified here).</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="small muted">Descriptor text is quoted from the VCAA site. Victorian Curriculum F–10 content elements © VCAA, licensed CC BY-NC.</p>
+  </section>
+
+  <section class="card" aria-labelledby="h-status">
+    <h2 id="h-status">What is built, and what is open</h2>
+    <ul>
+      <li><b>Built:</b> shared template and navigation, answer-checking engine, practice quiz (20 questions across five sections), Round 1 with simulator and report builder.</li>
+      <li><b>Round 2 (Yahtzee):</b> the home page links to your existing step-by-step guide for now. The suggested rebuild uses graded 'hand cards' and a one-die re-roll sample-space grid so the maths stays at tables and simple trees.</li>
+      <li><b>Final round:</b> left open pending your decision on Deal or No Deal and its replacement.</li>
+    </ul>
+  </section>
+
+  <section class="card" aria-labelledby="h-learn">
+    <h2 id="h-learn">What students experience (cognitive engagement)</h2>
+    <ul>
+      <li><b>Predict, then observe, then explain</b> in Round 1, with the later steps locked until a prediction and reason are saved.</li>
+      <li><b>Faded scaffolding:</b> each quiz topic goes worked example, then guided, then complete-it, then on-your-own. Tree questions pre-fill some branches and remove them as students progress.</li>
+      <li><b>Rapid, specific feedback:</b> every check responds immediately. Known mistakes get targeted messages (for example, adding instead of multiplying, double-counting the overlap, or '50/50 with two doors left').</li>
+      <li><b>Equivalent answers accepted:</b> 2/5, 0.4 and 40% all work, unless a simplified fraction is requested.</li>
+      <li><b>Hints and worked solutions:</b> hints are free; worked solutions unlock after two real tries.</li>
+      <li><b>Confidence check:</b> students rate certainty before checking, then see whether it matched their results.</li>
+      <li><b>Class data:</b> students paste class results into the pooling box, which shows why bigger samples are more reliable.</li>
+    </ul>
+  </section>
+
+  <section class="card" aria-labelledby="h-edit">
+    <h2 id="h-edit">Editing and previewing</h2>
+    <ul>
+      <li><b>Questions</b> live in <code>data/questions.js</code>. Each has a prompt, answer, hints, a worked solution, and optional <code>wrong</code> entries that map a specific wrong value to specific feedback.</li>
+      <li><b>Preview as a teacher:</b> add <code>?preview=1</code> to the Round 1 address to open all locked steps.</li>
+      <li><b>Reset a device:</b> use the "Reset all my progress" button at the bottom of the practice quiz.</li>
+      <li><b>Data privacy:</b> progress is stored in each student's own browser (localStorage). Nothing is sent to a server, and names are only used for the printed summary.</li>
+    </ul>
+  </section>
+
+  <section class="card" aria-labelledby="h-host">
+    <h2 id="h-host">Hosting on GitHub Pages</h2>
+    <ol>
+      <li>Create a repository and commit the contents of this folder to the <code>main</code> branch.</li>
+      <li>In the repository, open Settings, then Pages, then set the source to "Deploy from a branch", branch <code>main</code>, folder <code>/ (root)</code>.</li>
+      <li>After a minute the site appears at <code>https://&lt;account&gt;.github.io/&lt;repository&gt;/</code>. All links are relative, so it works from that sub-folder.</li>
+    </ol>
+    <p class="small muted">GitHub Pages on free plans usually needs a public repository, so check your school's plan. Anything in the page source, including the answers in <code>questions.js</code>, is visible to students. That is fine for practice, but do not host assessment answers or any student data there.</p>
+  </section>
+
+</main>
+</body>
+</html>
