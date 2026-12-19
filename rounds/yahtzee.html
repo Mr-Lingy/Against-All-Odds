@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Round 2: Yahtzee · Against All Odds</title>
+  <link rel="stylesheet" href="../assets/css/style.css?v=20261219e">
+  <script defer src="../assets/js/core.js?v=20261219e"></script>
+  <script defer src="../assets/js/engine.js?v=20261219e"></script>
+  <script defer src="../data/questions.js?v=20261219e"></script>
+  <script defer src="../assets/js/yahtzee.js?v=20261219e"></script>
+</head>
+<body data-root="../" data-nav="yahtzee">
+<main>
+
+  <div class="hero">
+    <div class="kicker">Round 2</div>
+    <h1>Yahtzee: probability and choice</h1>
+    <p class="lede">You have rolled five dice and you get one re-roll. Which hand should you chase? A big prize that is unlikely, or a small prize that is likely? Probability and expected value help you decide.</p>
+  </div>
+
+  <nav class="pills" aria-label="Steps in this round">
+    <a href="#step-predict">1 Predict</a>
+    <a href="#step-worked">2 Worked example</a>
+    <a href="#step-lab">3 Hand lab</a>
+    <a href="#step-cards">4 Hand cards</a>
+    <a href="#step-sim">5 Simulate</a>
+    <a href="#report">6 Decide and report</a>
+  </nav>
+
+  <section class="card" aria-labelledby="h-intent">
+    <h2 id="h-intent">Learning intention</h2>
+    <p>We are learning to <b>list the outcomes</b> of a chance event, calculate a <b>probability</b> and an <b>expected value</b>, and use both to make and justify a decision.</p>
+    <div class="chips">
+      <span class="chip" title="Maths Y9: list outcomes of two-step experiments (lists, tables, tree diagrams) and assign probabilities.">VC2M9P01</span>
+      <span class="chip" title="Maths Y9: use relative frequencies from collected data to estimate probabilities.">VC2M9P02</span>
+      <span class="chip" title="Maths Y9: design and run repeated experiments and simulations with digital tools.">VC2M9P03</span>
+      <span class="chip sci" title="Science Inquiry: processing and analysing data; evaluating; communicating.">Science Inquiry</span>
+    </div>
+    <h3>Success criteria <span class="small muted">(tick when you can do it)</span></h3>
+    <ul class="criteria" data-page="yahtzee">
+      <li>I can explain the rules of this round and what a "strategy" is.</li>
+      <li>I can list the sample space for the dice I re-roll, using a list or a table.</li>
+      <li>I can calculate the probability of a strategy: favourable outcomes ÷ total outcomes.</li>
+      <li>I can calculate an expected value: probability × points.</li>
+      <li>I can compare two strategies using BOTH probability and expected value.</li>
+      <li>I can explain why expected value is a long-run average, using simulation evidence.</li>
+    </ul>
+    <details open>
+      <summary>The rules for this round, and the points</summary>
+      <ol>
+        <li>Roll <b>five dice</b>.</li>
+        <li>Choose which dice to <b>keep</b>. Re-roll the others <b>once</b>.</li>
+        <li>You score points if your final five dice make the hand you were aiming for.</li>
+      </ol>
+      <div class="table-wrap">
+        <table class="data" id="yz-points">
+          <thead><tr><th>Hand</th><th>What it needs</th><th>Points</th></tr></thead>
+          <tbody>
+            <tr><td>3 of a kind</td><td>at least three dice the same</td><td>20</td></tr>
+            <tr><td>4 of a kind</td><td>at least four dice the same</td><td>30</td></tr>
+            <tr><td>Full house</td><td>three of one number and two of another</td><td>25</td></tr>
+            <tr><td>Small straight</td><td>four numbers in a row, such as 2-3-4-5</td><td>30</td></tr>
+            <tr><td>Large straight</td><td>five numbers in a row</td><td>40</td></tr>
+            <tr><td>Yahtzee</td><td>all five dice the same</td><td>50</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="small muted">These are simplified points so every hand has a fixed value, which lets us compare expected values. In the real game 3 and 4 of a kind score the total of the dice, you get two re-rolls, and each box can be used only once. Points are just for bragging rights. This is about the maths, not money.</p>
+      <dl class="gloss">
+        <dt>Strategy</dt><dd>The hand you are aiming for, and the dice you keep to get there.</dd>
+        <dt>Favourable outcome</dt><dd>An outcome of the re-roll that gets you the hand you wanted.</dd>
+        <dt>Expected value (EV)</dt><dd>The average score you would get per turn if you could repeat the turn many times: probability × points.</dd>
+      </dl>
+      <p class="small">Looking for the original step-by-step guide? <a href="https://sites.google.com/stpeters.vic.edu.au/yahtzee-step-by-step/home" target="_blank" rel="noopener">Open it in a new tab</a>.</p>
+    </details>
+  </section>
+
+  <!-- STEP 1 -->
+  <section class="card" id="step-predict" aria-labelledby="h-predict">
+    <h2 id="h-predict"><span class="step-num">1</span>Make a prediction</h2>
+    <div data-question="yp"></div>
+  </section>
+
+  <!-- STEP 2 -->
+  <section class="card" id="step-worked" aria-labelledby="h-worked">
+    <h2 id="h-worked"><span class="step-num">2</span>Worked example, then you try</h2>
+    <div class="card soft">
+      <h3>Worked example: Hand A [1, 2, 3, 5, 6], aiming for a large straight</h3>
+      <ol>
+        <li><b>Keep</b> 1, 2, 3, 5. <b>Re-roll</b> the 6.</li>
+        <li><b>Sample space</b> (everything the one die could show): 1, 2, 3, 4, 5, 6. That is <b>6</b> outcomes.</li>
+        <li><b>Favourable</b> outcomes: only a <b>4</b> completes 1-2-3-4-5. That is <b>1</b> outcome.</li>
+        <li><b>Probability</b> = 1 ÷ 6 = <b>1/6</b> ≈ 16.7%.</li>
+        <li><b>Expected value</b> = 1/6 × 40 points = <b>6.67 points</b>.</li>
+      </ol>
+      <div class="table-wrap">
+        <table class="yz-grid" aria-label="Sample space for the re-rolled die">
+          <tr><th>Die shows</th><th>1</th><th>2</th><th>3</th><th>4</th><th>5</th><th>6</th></tr>
+          <tr><th>Large straight?</th><td class="no">✗</td><td class="no">✗</td><td class="no">✗</td><td class="fav">✓</td><td class="no">✗</td><td class="no">✗</td></tr>
+        </table>
+      </div>
+      <p class="small muted">Expected value as an "average": 1 turn in 6 you score 40 and 5 turns in 6 you score 0. Over 6 turns that is 40 ÷ 6 ≈ 6.67 points per turn.</p>
+    </div>
+    <p><b>Now you try</b>, starting with the same hand and then a better one.</p>
+    <div data-question="y1"></div>
+    <div data-question="y2"></div>
+    <div data-question="y3"></div>
+    <div data-question="y4"></div>
+    <div data-question="y5"></div>
+  </section>
+
+  <!-- STEP 3 -->
+  <section class="card" id="step-lab" aria-labelledby="h-lab">
+    <h2 id="h-lab"><span class="step-num">3</span>The hand lab</h2>
+    <p>This is the worksheet in an interactive form. Choose a practice hand or roll your own, then pick <b>two strategies</b>. For each one, choose the dice to keep and see the sample space, the probability and the expected value. The <b>favourable</b> outcomes are shaded green.</p>
+    <div id="yz-lab">
+      <div class="yz-handbar">
+        <div id="yz-dice" class="yz-dice" role="group" aria-label="Your five dice"></div>
+        <div class="controls">
+          <label class="f">Practice hands
+            <select id="yz-preset">
+              <option value="">Pick a practice hand…</option>
+              <option value="A">Hand A: [1, 2, 3, 5, 6]</option>
+              <option value="B" selected>Hand B: [2, 3, 4, 5, 5]</option>
+              <option value="C">Hand C: [4, 4, 4, 2, 6]</option>
+              <option value="D">Hand D: [2, 2, 3, 3, 5]</option>
+            </select>
+          </label>
+          <div><button type="button" class="btn gold" id="yz-roll">Roll my own 5 dice</button></div>
+        </div>
+        <p class="small muted">You can also set each die with the menu under it, for example to copy the dice your class rolled.</p>
+      </div>
+      <div class="yz-panels" id="yz-panels"></div>
+      <div class="card soft" id="yz-decision"></div>
+    </div>
+    <p><b>Explore:</b> set Hand D to Full house, then to Large straight. Which is more likely? Which is worth more on average? Is it the same one?</p>
+  </section>
+
+  <!-- STEP 4 -->
+  <section class="card" id="step-cards" aria-labelledby="h-cards">
+    <h2 id="h-cards"><span class="step-num">4</span>Hand cards</h2>
+    <p>Each card gives you a hand. Use the hand lab above to check your sample space, but work out the answer yourself first.</p>
+    <h3>Hand C: choosing between strategies</h3>
+    <div data-question="y6"></div>
+    <div data-question="y7"></div>
+    <div data-question="y8"></div>
+    <h3>Writing the decision</h3>
+    <div data-question="y9"></div>
+    <div data-question="y10"></div>
+  </section>
+
+  <!-- STEP 5 -->
+  <section class="card" id="step-sim" aria-labelledby="h-sim">
+    <h2 id="h-sim"><span class="step-num">5</span>Simulate your two strategies</h2>
+    <p>The computer re-rolls the dice you chose in the lab, for both strategies, again and again. Compare <b>relative frequency</b> (what happened) with <b>theoretical probability</b> (what the sample space predicts). Changing your hand or strategy in the lab resets the simulation.</p>
+    <div class="btn-row" id="yz-sim-btns"></div>
+    <div class="table-wrap">
+      <table class="data">
+        <thead><tr><th>Strategy</th><th>Re-rolls</th><th>Successes</th><th>Relative frequency</th><th>Theory: probability</th><th>Average points per turn</th><th>Theory: expected value</th></tr></thead>
+        <tbody id="yz-sim-table"></tbody>
+      </table>
+    </div>
+    <svg id="yz-sim-chart" class="chart" viewBox="0 0 640 300" role="img" aria-label="Chart of the running relative frequency of success for each strategy"></svg>
+    <div class="legend" aria-hidden="true">
+      <span><i style="border-color:#1d4ed8"></i>Strategy 1 (data)</span>
+      <span><i style="border-color:#c2410c"></i>Strategy 2 (data)</span>
+      <span><i style="border-color:#1d4ed8;border-top-style:dashed"></i>Strategy 1 (theory)</span>
+      <span><i style="border-color:#c2410c;border-top-style:dashed"></i>Strategy 2 (theory)</span>
+    </div>
+    <p id="yz-sim-summary" role="status" aria-live="polite"></p>
+    <p class="small muted"><b>Think about it:</b> after 10 re-rolls, was the better strategy always ahead? After 1000? What does that say about trusting a small sample?</p>
+  </section>
+
+  <!-- STEP 6 -->
+  <section class="card" id="report" aria-labelledby="h-report">
+    <h2 id="h-report"><span class="step-num">6</span>Decide and write your report</h2>
+    <p>Your work from the hand lab is pulled in below. What you write is saved in this browser. Copy it into your document and add your <b>table or tree diagram</b>.</p>
+    <h3>1 to 4: your roll, strategies, probability and expected value</h3>
+    <div class="card soft" id="yr-data" aria-live="polite"></div>
+    <label for="yr-how"><b>How I listed the outcomes</b> <span class="small muted">(describe your table, grid or tree)</span></label>
+    <textarea id="yr-how" placeholder="I re-rolled … dice, so there are … outcomes. I drew a table with … The favourable outcomes are …"></textarea>
+    <label for="yr-work"><b>How I calculated the probabilities and expected values</b></label>
+    <textarea id="yr-work" placeholder="Probability = favourable ÷ total = … Expected value = probability × points = …"></textarea>
+
+    <h3>5. The decision</h3>
+    <p class="small muted">Fill in the frame, then write a statement in your own words that refers to <b>BOTH</b> the probability and the expected value.</p>
+    <div class="btn-row"><button type="button" class="btn alt" id="yr-fill">Fill the frame from my lab</button></div>
+    <p>"I should aim for <b>Strategy</b>
+      <input type="text" id="yr-frame-a" aria-label="Chosen strategy number" style="width:3.5rem" placeholder="1 or 2">
+      because it has a higher expected value of
+      <input type="text" id="yr-frame-ev" aria-label="Expected value of chosen strategy" style="width:5rem" placeholder="__">
+      compared with Strategy
+      <input type="text" id="yr-frame-b" aria-label="Other strategy number" style="width:3.5rem" placeholder="1 or 2">
+      with an expected value of
+      <input type="text" id="yr-frame-evb" aria-label="Expected value of other strategy" style="width:5rem" placeholder="__">
+      and a
+      <input type="text" id="yr-frame-pct" aria-label="Probability of success of other strategy" style="width:5rem" placeholder="__%">
+      probability of success."</p>
+    <label for="yr-why"><b>My statement</b> <span class="small muted">(clear and concise: someone who has never seen the game should understand it)</span></label>
+    <textarea id="yr-why" placeholder="Strategy … is more likely to succeed (…% compared with …%) and has the higher expected value (… compared with …). However …"></textarea>
+    <div class="btn-row no-print">
+      <button type="button" class="btn gold" id="yr-copy">Copy report text</button>
+      <button type="button" class="btn alt" id="yr-print">Print or save as PDF</button>
+    </div>
+    <p class="small muted" id="yr-note" role="status" aria-live="polite"></p>
+  </section>
+
+</main>
+</body>
+</html>

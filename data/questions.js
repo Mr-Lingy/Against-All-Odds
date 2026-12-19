@@ -399,6 +399,114 @@
   };
 
   /* ================= PRACTICE QUIZ LAYOUT ================= */
+  /* ================= ROUND 2: YAHTZEE (one re-roll, fixed points) ================= */
+  B.yp = {
+    id: 'yp', type: 'choice', level: 'complete', correct: 'b',
+    prompt: '<p>In this round you get <b>one re-roll</b>. Large straight (five numbers in a row) is worth <b>40 points</b>.</p>' +
+      '<p><b>Hand A: [1, 2, 3, 5, 6]</b>. Keep 1, 2, 3, 5 and re-roll the 6. You need a <b>4</b>.<br><b>Hand B: [2, 3, 4, 5, 5]</b>. Keep 2, 3, 4, 5 and re-roll one 5. You need a <b>1</b> or a <b>6</b>.</p>' +
+      '<p>Which hand gives the better chance of a large straight? Make a prediction first.</p>',
+    options: [
+      { id: 'a', text: 'Hand A', feedback: 'Not quite. Count the numbers on the re-rolled die that would finish the straight, for each hand.' },
+      { id: 'b', text: 'Hand B', feedback: 'Yes. Hand B has <b>two</b> numbers that work (1 or 6), so it is open at both ends. Hand A has only one (4). You will calculate exactly how much better in the next questions.' },
+      { id: 'same', text: 'They are the same', feedback: 'Look again at how many numbers finish each straight. Hand A needs a 4. What does Hand B need?' }
+    ],
+    worked: '<p>Hand A: one winning number (4). Hand B: two winning numbers (1, 6). More winning numbers out of the same 6 means a higher probability.</p>'
+  };
+  B.y1 = {
+    id: 'y1', type: 'num', level: 'guided', form: 'simplest',
+    prompt: '<p><b>Hand A: [1, 2, 3, 5, 6]</b>, re-rolling the 6 and keeping the rest. The sample space is the six faces of one die: 1, 2, 3, 4, 5, 6.</p><p><b>P(large straight)?</b></p>',
+    answer: 1 / 6,
+    hints: ['Which faces complete the straight? Only count the ones that work.', 'Favourable outcomes ÷ total outcomes. How many favourable? How many in total?'],
+    wrong: [{ v: 1 / 3, msg: 'That would be two winning faces out of 6. Hand A needs <b>only a 4</b>. (That is Hand B\'s answer.)' }],
+    worked: '<p>Only a <b>4</b> completes 1-2-3-4-5. That is 1 favourable outcome out of 6, so <b>1/6</b>.</p>'
+  };
+  B.y2 = {
+    id: 'y2', type: 'num', level: 'guided',
+    prompt: '<p>A large straight scores <b>40 points</b>. For Hand A, P(large straight) = 1/6.</p><p><b>Expected value</b> = probability × points. What is the expected value of this strategy, in points? (Round to 2 decimal places.)</p>',
+    answer: { min: 6.66, max: 6.67 }, unit: 'points', placeholder: 'e.g. 6.67',
+    hints: ['Expected value = probability × points.', '1/6 of 40 is 40 ÷ 6.'],
+    wrong: [
+      { v: 40, msg: 'That is the prize if you succeed. Expected value is the prize <b>multiplied by the chance</b> of getting it, so it must be smaller.' },
+      { v: 1 / 6, msg: 'That is the probability. Multiply it by the 40 points.' }
+    ],
+    worked: '<p>EV = 1/6 × 40 = 40 ÷ 6 ≈ <b>6.67 points</b>. Think of it as: 1/6 of the time you score 40, and 5/6 of the time you score 0.</p>'
+  };
+  B.y3 = {
+    id: 'y3', type: 'num', level: 'complete', form: 'simplest',
+    prompt: '<p><b>Hand B: [2, 3, 4, 5, 5]</b>. Keep 2, 3, 4, 5 and re-roll one 5. Both 1-2-3-4-5 and 2-3-4-5-6 count.</p><p><b>P(large straight)?</b> Give a simplified fraction.</p>',
+    answer: 1 / 3,
+    hints: ['List the faces that finish a straight: which ones?', '2 favourable faces out of 6. Simplify.'],
+    wrong: [{ v: 1 / 6, msg: 'That counts only one winning face. A <b>1</b> works, and so does a <b>6</b>.' }],
+    worked: '<p>A 1 gives 1-2-3-4-5 and a 6 gives 2-3-4-5-6. That is 2 favourable out of 6 = 2/6 = <b>1/3</b>.</p>'
+  };
+  B.y4 = {
+    id: 'y4', type: 'num', level: 'complete',
+    prompt: '<p>For Hand B, P(large straight) = 1/3 and a large straight is worth 40 points. What is the <b>expected value</b>? (2 decimal places)</p>',
+    answer: { min: 13.33, max: 13.34 }, unit: 'points', placeholder: 'e.g. 13.33',
+    hints: ['Probability × points.'],
+    wrong: [{ v: 6.67, msg: 'That is Hand A\'s expected value (with probability 1/6). Hand B\'s probability is twice as big.' }],
+    worked: '<p>EV = 1/3 × 40 = 40 ÷ 3 ≈ <b>13.33 points</b>, double Hand A.</p>'
+  };
+  B.y5 = {
+    id: 'y5', type: 'choice', level: 'complete', correct: 'avg',
+    prompt: '<p>Hand A has an expected value of about 6.67 points. Which statement is correct?</p>',
+    options: [
+      { id: 'one', text: 'On my turn I will score about 6.67 points.', feedback: 'You can only score 0 or 40 on that turn. 6.67 is impossible on a single re-roll. Expected value does not predict one turn.' },
+      { id: 'avg', text: 'If I played this turn many, many times, my average score per turn would settle near 6.67 points.', feedback: 'Yes. Expected value is the <b>long-run average</b>. Try it in the simulator in Step 5 and watch the average settle.' },
+      { id: 'min', text: 'I am guaranteed at least 6.67 points.', feedback: 'There are no guarantees: 5 times out of 6 you score nothing.' }
+    ],
+    worked: '<p>Single turn: 0 or 40. Average over lots of turns: 1/6 × 40 + 5/6 × 0 ≈ 6.67.</p>'
+  };
+  B.y6 = {
+    id: 'y6', type: 'num', level: 'complete', form: 'simplest',
+    prompt: '<p><b>Hand C: [4, 4, 4, 2, 6]</b>. Keep the three 4s and re-roll the other <b>two</b> dice. There are 6 × 6 = <b>36</b> equally likely outcomes. (The Explore step has a 6 × 6 grid for this.)</p><p>Aiming for <b>Yahtzee</b> (all five dice the same). What is P(Yahtzee)? Give a simplified fraction.</p>',
+    answer: 1 / 36,
+    hints: ['Both re-rolled dice must show a 4. How many outcomes in the grid is that?'],
+    wrong: [{ v: 1 / 6, msg: 'That is the chance for <b>one</b> die to be a 4. You need <b>both</b> dice to be 4s, so the chances multiply: 1/6 × 1/6.' }],
+    worked: '<p>Only (4, 4) works: 1 outcome out of 36 = <b>1/36</b>.</p>'
+  };
+  B.y7 = {
+    id: 'y7', type: 'num', level: 'independent', form: 'simplest',
+    prompt: '<p>Same hand, <b>Hand C: [4, 4, 4, 2, 6]</b>, keeping the three 4s and re-rolling two dice.</p><p>Aiming for <b>4 of a kind</b> (at least one more 4). What is P(4 of a kind)? Give a simplified fraction.</p>',
+    answer: 11 / 36,
+    hints: ['At least one of the two dice is a 4. Count the favourable cells in the 6 × 6 grid.', 'Counting "not a 4" is easier. How many outcomes have no 4 on either die?', '5 × 5 = 25 outcomes have no 4, so 36 − 25 = ? have at least one.'],
+    wrong: [
+      { v: 1 / 3, msg: 'You added 1/6 + 1/6. But the outcome (4, 4) is counted <b>twice</b> that way. Count cells in the grid instead: 6 in the first row + 6 in the first column − 1 shared cell.' },
+      { v: 10 / 36, msg: 'You are one short. Don\'t forget the outcome where <b>both</b> dice are 4s. It also gives 4 of a kind (and even a Yahtzee).' }
+    ],
+    worked: '<p>No 4 on either die: 5 × 5 = 25 outcomes. At least one 4: 36 − 25 = 11. P = <b>11/36</b> ≈ 30.6%.</p>'
+  };
+  B.y8 = {
+    id: 'y8', type: 'num', level: 'independent',
+    prompt: '<p>4 of a kind is worth <b>30 points</b> and P(4 of a kind) = 11/36 for Hand C. The Yahtzee strategy has P = 1/36 and is worth 50 points, so its expected value is 50 × 1/36 ≈ 1.39.</p><p>What is the expected value of the <b>4 of a kind</b> strategy? (2 decimal places)</p>',
+    answer: { min: 9.16, max: 9.17 }, unit: 'points', placeholder: 'e.g. 9.17',
+    hints: ['Probability × points = 11/36 × 30.'],
+    worked: '<p>EV = 11/36 × 30 = 330 ÷ 36 ≈ <b>9.17 points</b>.</p>'
+  };
+  B.y9 = {
+    id: 'y9', type: 'choice', level: 'independent', correct: 'both',
+    prompt: '<p>For Hand C, 4 of a kind has P ≈ 30.6% and EV ≈ 9.17. Yahtzee has P ≈ 2.8% and EV ≈ 1.39. Which statement would earn the best mark in a report?</p>',
+    options: [
+      { id: 'big', text: 'Yahtzee, because 50 points is the biggest prize.', feedback: 'A big prize is not enough. Yahtzee is very unlikely (about 3%), so on average it earns far less (1.39).' },
+      { id: 'both', text: '4 of a kind, because it is more likely (about 31% compared with 3%) and has a higher expected value (9.17 compared with 1.39).', feedback: 'Yes. This statement uses <b>both</b> the probability and the expected value, with numbers, and compares the two strategies.' },
+      { id: 'vague', text: '4 of a kind is best because it is easier.', feedback: 'True, but vague. Use numbers: the probability <em>and</em> the expected value of each strategy.' }
+    ],
+    worked: '<p>Strong statements compare both strategies and give <b>both</b> measures, with numbers.</p>'
+  };
+  B.y10 = {
+    id: 'y10', type: 'choice', level: 'independent', correct: 'trade',
+    prompt: '<p>Two strategies for the same hand:</p>' +
+      '<ul><li><b>Strategy X:</b> worth 20 points, probability 2/5. EV = 8.</li><li><b>Strategy Y:</b> worth 50 points, probability 1/5. EV = 10.</li></ul>' +
+      '<p>Which statement is the most complete?</p>',
+    options: [
+      { id: 'x', text: 'X is better because it is more likely.', feedback: 'It is more likely, but the question is about which is worth more <em>on average</em>. Look at the expected values.' },
+      { id: 'trade', text: 'Y has the higher expected value (10 compared with 8), so it is better in the long run, but X is more likely to score (40% compared with 20%), so it is the safer choice for one turn.', feedback: 'Yes. When probability and expected value disagree, say so. The EV rule favours Y; X is the lower-risk option.' },
+      { id: 'y', text: 'Y is better because 50 points is more than 20 points.', feedback: 'Y does have the higher expected value, but you have left out the probability. Mention that Y is also less likely to succeed.' }
+    ],
+    worked: '<p>EV: X = 2/5 × 20 = 8; Y = 1/5 × 50 = 10. Probability: X = 40%, Y = 20%. Report <b>both</b>.</p>'
+  };
+
+
   Y9.QUIZ = [
     { id: 'one-step', title: 'Warm-up: one-step probability', tag: 'Prior learning (Years 7–8)', codes: [],
       intro: 'Quick retrieval of the basics before we go to two steps.',

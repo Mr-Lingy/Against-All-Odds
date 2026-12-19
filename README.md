@@ -19,7 +19,7 @@ Aligned to Victorian Curriculum F–10 Version 2.0, Mathematics Year 9 Probabili
 | `assets/js/engine.js` | Question renderer: number, choice, Venn / two-way table, tree diagram, select-table |
 | `assets/js/learn.js`, `quiz.js`, `montyhall.js`, `home.js` | Page-specific behaviour |
 
-Round 2 (Yahtzee) currently links to the existing guide. The final round is intentionally not built yet.
+Round 2 (Yahtzee) is built (`rounds/yahtzee.html`, `assets/js/yahtzee.js`). The final round is intentionally not built yet.
 
 ## Run locally
 

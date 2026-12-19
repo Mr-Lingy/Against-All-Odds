@@ -125,7 +125,7 @@
     { id: 'home', label: 'Home', href: 'index.html' },
     { id: 'basics', label: 'The basics', href: 'learn/basics.html' },
     { id: 'monty', label: 'Round 1: Win a Car', href: 'rounds/monty-hall.html' },
-    { id: 'yahtzee', label: 'Round 2: Yahtzee', href: 'https://sites.google.com/stpeters.vic.edu.au/yahtzee-step-by-step/home', external: true },
+    { id: 'yahtzee', label: 'Round 2: Yahtzee', href: 'rounds/yahtzee.html' },
     { id: 'practice', label: 'Practice quiz', href: 'practice/quiz.html' },
     { id: 'teacher', label: 'Teachers', href: 'teacher/index.html' }
   ];
@@ -140,7 +140,6 @@
 
     var nav = el('nav', { 'aria-label': 'Main' }, NAV.map(function (n) {
       var a = el('a', { href: n.external ? n.href : ROOT + n.href, text: n.label });
-      if (n.external) { a.setAttribute('target', '_blank'); a.setAttribute('rel', 'noopener'); a.setAttribute('title', 'Opens the existing Yahtzee guide in a new tab'); }
       if (n.id === current) a.setAttribute('aria-current', 'page');
       return a;
     }));
